@@ -1,0 +1,78 @@
+import { createExtensionTreeMenu } from "../../../packages/vscode-ext-host/src/menus.ts";
+import { createApp, shallowRef } from "vue";
+import { UiCommandsService } from "@harness/ui-commands";
+import { ExtensionHostClientService } from "@harness/vscode-ext-host/client";
+import { WorkspaceExtensionHostClient } from "../../../packages/vscode-ext-host/src/client-session.ts";
+import ExtensionTreeViewsPanel from "../../../packages/vscode-ext-host/src/components/ExtensionTreeViewsPanel.vue";
+import { createMainThreadTree } from "../../../packages/vscode-ext-host/src/main-thread/tree.ts";
+import { scopeKey } from "@harness/ui-di";
+
+let cleanup: (() => void) | undefined;
+let handle: ((session: string, method: string, args: unknown[]) => Promise<unknown>) | undefined;
+export function openTreeFixture(session: string) {
+  cleanup?.();
+  const container = document.createElement("div");
+  container.hidden = true;
+  document.body.appendChild(container);
+  const invoke = (command: string, ...args: unknown[]) =>
+    (
+      window as unknown as {
+        invokeBuiltinTreeCommand(command: string, args: unknown[]): Promise<unknown>;
+      }
+    ).invokeBuiltinTreeCommand(command, args);
+  const tree = createMainThreadTree(() => {
+    container.hidden = false;
+  });
+  const host = Object.assign(Object.create(WorkspaceExtensionHostClient.prototype), {
+    id: session,
+    tree,
+    foregroundState: shallowRef(true),
+    rpc: {
+      executeCommand: ({ command, args }: { command: string; args: unknown[] }) =>
+        invoke(command, ...args),
+    },
+  }) as Pick<
+    WorkspaceExtensionHostClient,
+    "getTreeChildren" | "setTreeCheckboxState" | "setTreeSelection"
+  > & {
+    handleMainCall(session: string, method: string, args: unknown[]): Promise<unknown>;
+  };
+  const client = {
+    treeViews: tree.views,
+    treeMenu: createExtensionTreeMenu(),
+    progressEntries: new Map(),
+    getTreeChildren: host.getTreeChildren.bind(host),
+    setTreeCheckboxState: host.setTreeCheckboxState.bind(host),
+    setTreeSelection: host.setTreeSelection.bind(host),
+  };
+  const app = createApp(ExtensionTreeViewsPanel);
+  const services = new Map<unknown, unknown>([
+    [ExtensionHostClientService, client],
+    [UiCommandsService, { execute: invoke }],
+  ]);
+  app.provide(scopeKey, {
+    get(id: abstract new (...args: never[]) => unknown) {
+      if (!services.has(id)) throw new Error(`Unexpected tree fixture dependency: ${id.name}`);
+      return services.get(id);
+    },
+    getOptional: (id: unknown) => services.get(id),
+  } as never);
+  app.mount(container);
+  handle = (session, method, args) => {
+    if (!method.startsWith("tree.")) throw new Error(`Unexpected tree call: ${method}`);
+    return host.handleMainCall(session, method, args);
+  };
+  cleanup = () => {
+    app.unmount();
+    container.remove();
+    handle = undefined;
+  };
+}
+export async function dispatchTreeFixture(session: string, method: string, args: unknown[]) {
+  if (!handle) throw new Error("Tree fixture is not open");
+  return handle(session, method, args);
+}
+export function closeTreeFixture() {
+  cleanup?.();
+  cleanup = undefined;
+}

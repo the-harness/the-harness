@@ -1,0 +1,20 @@
+{
+  "name": "@harness/slash-commands",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@harness/di": "workspace:*",
+    "@harness/hooks": "workspace:*",
+    "@harness/llm": "workspace:*",
+    "@harness/state-sync": "workspace:*",
+    "@harness/variants": "workspace:*",
+    "reactivity": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  }
+}

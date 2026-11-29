@@ -1,0 +1,93 @@
+import { effectScope, ref } from "vue";
+import { UiConfigService } from "@harness/ui-config";
+import { FileEditorService } from "@harness/ui-editor";
+import { UiWorkspaceService } from "@harness/ui-workspace";
+import { VscodeWorkspaceCompatService } from "@harness/vscode-editor-compat";
+import { runInInjectionContext } from "../../../packages/di/src/instantiation.ts";
+import { runTextDocumentSaveParticipants } from "../../../packages/vscode-ext-host/src/main-thread/text-document-save.ts";
+
+const bridge = window as typeof window & {
+  saveFixtureRead(): Promise<string>;
+  saveFixtureWrite(text: string): Promise<void>;
+  saveFixtureExecute(id: number, command: string, args: unknown[]): Promise<unknown>;
+  saveFixtureCancel(id: number): Promise<void>;
+};
+let files: FileEditorService;
+let workspace: VscodeWorkspaceCompatService;
+let path: string;
+let requestId = 0;
+
+export function start(root: string) {
+  const scope = effectScope();
+  path = root + "/sample.txt";
+  const workspaceFiles = {
+    activeRoots: ref([root]),
+    onFileChange: () => () => {},
+    getRoot: () => ({
+      async readFile() {
+        const content = await bridge.saveFixtureRead();
+        return {
+          content,
+          encoding: "utf8",
+          size: content.length,
+          mtimeMs: 1,
+          binary: false,
+          tooLarge: false,
+        };
+      },
+      async writeFile(_relative: string, text: string) {
+        await bridge.saveFixtureWrite(text);
+        return { size: text.length, mtimeMs: Date.now() };
+      },
+    }),
+  };
+  scope.run(() =>
+    runInInjectionContext(
+      {
+        get<T>(id: abstract new (...args: never[]) => T): T {
+          const key: object = id;
+          if (key === UiConfigService)
+            return { get: (_key: string, fallback: unknown) => fallback } as T;
+          if (key === UiWorkspaceService) return workspaceFiles as unknown as T;
+          if (key === FileEditorService) return files as T;
+          throw new Error(`Unexpected dependency ${id.name}`);
+        },
+      },
+      () => {
+        files = new FileEditorService();
+        workspace = new VscodeWorkspaceCompatService();
+      },
+    ),
+  );
+  workspace.registerSaveParticipant((document) =>
+    runTextDocumentSaveParticipants(
+      workspace,
+      document,
+      async (command, args, signal) => {
+        const id = ++requestId;
+        const cancel = () => void bridge.saveFixtureCancel(id);
+        const pending = bridge.saveFixtureExecute(id, command, args);
+        signal.addEventListener("abort", cancel, { once: true });
+        try {
+          if (signal.aborted) cancel();
+          return await pending;
+        } finally {
+          signal.removeEventListener("abort", cancel);
+        }
+      },
+      () => scope.active,
+    ),
+  );
+}
+
+export async function open() {
+  return (await workspace.openTextDocument(path)).toJSON();
+}
+
+export function save() {
+  return workspace.getTextDocument(path)!.save();
+}
+
+export function update(text: string) {
+  files.updateContent(path, text);
+}

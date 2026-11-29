@@ -1,0 +1,16 @@
+{
+  "name": "@harness/openai-model-catalog",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@harness/auth": "workspace:*",
+    "@harness/di": "workspace:*",
+    "@harness/model-catalog": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  }
+}

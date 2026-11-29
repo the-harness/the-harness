@@ -1,0 +1,16 @@
+{
+  "name": "@harness/http-access-control",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@harness/gateway": "workspace:*",
+    "reactivity": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}
