@@ -1,0 +1,31 @@
+{
+  "name": "@harness/subagent",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./types": "./src/types.ts",
+    "./workbench": "./src/ui/index.ts"
+  },
+  "dependencies": {
+    "@harness/chat-session": "workspace:*",
+    "@harness/context": "workspace:*",
+    "@harness/di": "workspace:*",
+    "@harness/llm": "workspace:*",
+    "@harness/session-catalog": "workspace:*",
+    "@harness/session-manager": "workspace:*",
+    "@harness/ui-chat-transcript": "workspace:*",
+    "@harness/ui-markdown": "workspace:*",
+    "@harness/ui-notifications": "workspace:*",
+    "@harness/ui-sessions": "workspace:*",
+    "@harness/ui-workbench": "workspace:*",
+    "@harness/user-interaction": "workspace:*",
+    "@harness/variants": "workspace:*",
+    "vue": "catalog:",
+    "@harness/ui-chat-workbench": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "@types/node": "catalog:"
+  }
+}

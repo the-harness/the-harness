@@ -1,0 +1,30 @@
+{
+  "name": "@harness/plugins-npm",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./workbench": "./src/workbench.ts",
+    "./types": "./src/types.ts"
+  },
+  "dependencies": {
+    "@harness/di": "workspace:*",
+    "@harness/plugins": "workspace:*",
+    "@harness/rpc": "workspace:*",
+    "@harness/state-sync": "workspace:*",
+    "@harness/ui-commands": "workspace:*",
+    "@harness/ui-extensions": "workspace:*",
+    "@harness/ui-menu": "workspace:*",
+    "@harness/ui-quick-input": "workspace:*",
+    "@harness/ui-workbench": "workspace:*",
+    "@harness/variants": "workspace:*",
+    "reactivity": "catalog:",
+    "semver": "^7.8.5",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "@types/semver": "^7.7.1",
+    "typescript": "catalog:"
+  }
+}

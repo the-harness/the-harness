@@ -1,0 +1,31 @@
+{
+  "name": "@harness/ui-chat-manager",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@harness/chat-session": "workspace:*",
+    "@harness/di": "workspace:*",
+    "@harness/hooks": "workspace:*",
+    "@harness/rpc": "workspace:*",
+    "@harness/session-archive": "workspace:*",
+    "@harness/skills": "workspace:*",
+    "@harness/slash-commands": "workspace:*",
+    "@harness/state-sync": "workspace:*",
+    "@harness/stream": "workspace:*",
+    "@harness/transport": "workspace:*",
+    "@harness/ui-chat-transcript": "workspace:*",
+    "@harness/ui-composer": "workspace:*",
+    "@harness/ui-composer-history": "workspace:*",
+    "@harness/ui-keybindings": "workspace:*",
+    "@harness/ui-sessions": "workspace:*",
+    "@harness/ui-storage": "workspace:*",
+    "vue": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  }
+}

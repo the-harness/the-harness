@@ -1,0 +1,17 @@
+{
+  "name": "@harness/deepseek-web",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@harness/auth": "workspace:*",
+    "@harness/deepseek-core": "workspace:*",
+    "@harness/di": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}

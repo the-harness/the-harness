@@ -1,0 +1,18 @@
+{
+  "name": "@harness/llm",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@harness/di": "workspace:*",
+    "@harness/model-provider": "workspace:*",
+    "@harness/variants": "workspace:*",
+    "p-retry": "^9.0.0",
+    "reactivity": "catalog:"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  }
+}

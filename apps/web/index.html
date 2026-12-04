@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#191a1b" />
+    <script>
+      // Mirrors createWorkbenchPreferences in ui-workbench so the first paint uses the stored palette.
+      (() => {
+        let theme;
+        try {
+          theme = JSON.parse(localStorage.getItem("harness:core:ui-workbench:theme") ?? "{}").theme;
+        } catch {}
+        if (theme !== "dark" && theme !== "light")
+          theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.dataset.theme = theme;
+        document
+          .querySelector('meta[name="theme-color"]')
+          ?.setAttribute("content", theme === "light" ? "#fafafd" : "#191a1b");
+      })();
+    </script>
+    <meta name="application-name" content="Harness" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Harness — Agent Workbench</title>
+    <meta
+      name="description"
+      content="An extensible agent workspace. Conversations, context, and tools, in one place."
+    />
+    <style>
+      .harness-boot-shell{--s:#191a1b;--b:#121314;--l:#2a2b2c;height:100dvh;display:flex;flex-direction:column;background:var(--b);margin:0}
+      :root[data-theme="light"] .harness-boot-shell{--s:#fafafd;--b:#fff;--l:#f0f1f2}
+      .harness-boot-bar{height:35px;background:var(--s);border-bottom:1px solid var(--l);flex-shrink:0}
+      .harness-boot-body{flex:1;min-height:0;display:flex}
+      .harness-boot-act{width:48px;background:var(--s);border-right:1px solid var(--l);flex-shrink:0}
+      .harness-boot-left{width:250px;background:var(--s);border-right:1px solid var(--l);flex-shrink:0}
+      .harness-boot-main{flex:1;background:var(--b)}
+      .harness-boot-right{width:290px;background:var(--b);border-left:1px solid var(--l);flex-shrink:0}
+      .harness-boot-status{height:22px;background:var(--s);box-shadow:inset 0 1px var(--l);flex-shrink:0}
+      @media(max-width:900px){.harness-boot-act,.harness-boot-left,.harness-boot-right{display:none}}
+    </style>
+  </head>
+  <body style="margin:0">
+    <div id="app">
+      <div class="harness-boot-shell" aria-hidden="true">
+        <div class="harness-boot-bar"></div>
+        <div class="harness-boot-body">
+          <div class="harness-boot-act"></div>
+          <div class="harness-boot-left"></div>
+          <div class="harness-boot-main"></div>
+          <div class="harness-boot-right"></div>
+        </div>
+        <div class="harness-boot-status"></div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

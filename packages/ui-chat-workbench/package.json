@@ -1,0 +1,34 @@
+{
+  "name": "@harness/ui-chat-workbench",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./workbench": "./src/workbench.ts"
+  },
+  "dependencies": {
+    "@harness/di": "workspace:*",
+    "@harness/llm": "workspace:*",
+    "@harness/model-selection": "workspace:*",
+    "@harness/session-archive": "workspace:*",
+    "@harness/skills": "workspace:*",
+    "@harness/slash-commands": "workspace:*",
+    "@harness/ui-chat": "workspace:*",
+    "@harness/ui-chat-manager": "workspace:*",
+    "@harness/ui-components-base": "workspace:*",
+    "@harness/ui-composer": "workspace:*",
+    "@harness/ui-di": "workspace:*",
+    "@harness/ui-explorer": "workspace:*",
+    "@harness/ui-menu": "workspace:*",
+    "@harness/ui-session-launcher": "workspace:*",
+    "@harness/ui-sessions": "workspace:*",
+    "@harness/ui-settings": "workspace:*",
+    "@harness/ui-workbench": "workspace:*",
+    "@harness/ui-workspace": "workspace:*",
+    "@harness/variants": "workspace:*",
+    "vue": "catalog:"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  }
+}

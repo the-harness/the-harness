@@ -1,0 +1,299 @@
+.markdown {
+  font-size: 13px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  color: var(--fg);
+}
+.markdown p {
+  margin: 0 0 10px;
+}
+.markdown p:last-child {
+  margin-bottom: 0;
+}
+.markdown strong {
+  color: var(--strong);
+  font-weight: 550;
+}
+.markdown ul,
+.markdown ol {
+  padding-left: 22px;
+  margin: 8px 0 12px;
+}
+.markdown li {
+  margin: 4px 0;
+}
+.markdown a {
+  color: var(--accent);
+}
+.markdown pre {
+  background: var(--code) !important;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin: 8px 0;
+  overflow-x: auto;
+  font-size: 12px;
+  line-height: 1.7;
+  overflow-wrap: normal;
+}
+.md-code-block {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--code);
+  margin: 8px 0;
+  overflow: hidden;
+}
+.md-code-block.unframed {
+  border: 0;
+  border-radius: 0;
+  margin: 0;
+}
+.md-code-block.unframed pre.md-code-pre {
+  margin: 0;
+  padding: 8px 10px;
+  max-height: 220px;
+  overflow: auto;
+  font-size: 11px;
+  line-height: 1.55;
+}
+.tool-panel-head .md-code-block.unframed pre.md-code-pre {
+  padding: 0;
+  background: transparent !important;
+}
+.md-code-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 8px 0 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--muted);
+}
+.md-code-lang {
+  font-family: monospace;
+  text-transform: lowercase;
+}
+.md-code-head .icon-button {
+  width: 20px;
+  height: 20px;
+  font-size: 13px;
+}
+.markdown .md-code-block pre.md-code-pre {
+  border: 0;
+  border-radius: 0;
+  margin: 0;
+  padding: 10px 12px;
+}
+.markdown :not(pre) > code {
+  font-size: 12px;
+  background: var(--raised);
+  padding: 2px 5px;
+  border-radius: 4px;
+  color: var(--accent);
+}
+.markdown pre code {
+  white-space: pre;
+}
+
+.markdown .admonition {
+  margin: 10px 0;
+  padding: 8px 12px;
+  border-left: 3px solid var(--alert-accent, var(--accent));
+  border-radius: 0 6px 6px 0;
+  background: var(--alert-bg, var(--surface));
+}
+
+.markdown .admonition-legend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--alert-accent, var(--accent));
+}
+
+.markdown .admonition-icon {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.markdown .admonition-toggle {
+  margin-left: auto;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.markdown .admonition-content > :first-child {
+  margin-top: 0;
+}
+
+.markdown .admonition-content > :last-child {
+  margin-bottom: 0;
+}
+
+.markdown .admonition-note,
+.markdown .admonition-info {
+  --alert-accent: #3b82f6;
+  --alert-bg: color-mix(in srgb, #3b82f6 8%, transparent);
+}
+
+.markdown .admonition-tip {
+  --alert-accent: #22c55e;
+  --alert-bg: color-mix(in srgb, #22c55e 8%, transparent);
+}
+
+.markdown .admonition-important {
+  --alert-accent: #a855f7;
+  --alert-bg: color-mix(in srgb, #a855f7 8%, transparent);
+}
+
+.markdown .admonition-warning,
+.markdown .admonition-caution {
+  --alert-accent: #f59e0b;
+  --alert-bg: color-mix(in srgb, #f59e0b 9%, transparent);
+}
+
+.markdown .admonition-danger,
+.markdown .admonition-error {
+  --alert-accent: #ef4444;
+  --alert-bg: color-mix(in srgb, #ef4444 9%, transparent);
+}
+
+.md-code-block.wrap pre.md-code-pre code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.md-code-block.line-numbers pre.md-code-pre {
+  position: relative;
+  padding-left: 44px;
+}
+
+.md-code-block.line-numbers pre.md-code-pre code {
+  counter-reset: md-code-line;
+}
+
+.md-code-block.line-numbers pre.md-code-pre .line {
+  counter-increment: md-code-line;
+}
+
+.md-code-block.line-numbers pre.md-code-pre .line::before {
+  content: counter(md-code-line);
+  position: absolute;
+  left: 0;
+  width: 32px;
+  text-align: right;
+  color: var(--subtle);
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+  pointer-events: none;
+}
+
+.md-table-shell {
+  position: relative;
+  margin: 10px 0;
+  max-width: 100%;
+}
+
+.md-table-shell.is-wide {
+  width: min(max-content, var(--md-table-wide-max, 100%));
+  max-width: var(--md-table-wide-max, 100%);
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.md-table-actions {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  box-shadow: 0 2px 8px var(--shadow);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.14s ease-out;
+}
+
+.md-table-shell:hover .md-table-actions,
+.md-table-shell:focus-within .md-table-actions {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.md-table-actions .icon-button {
+  width: 22px;
+  height: 22px;
+  font-size: 13px;
+}
+
+.md-table-shell .table-node-wrapper {
+  position: relative;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  overscroll-behavior-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--code);
+}
+
+.md-table-shell.fade-start .table-node-wrapper {
+  mask-image: linear-gradient(to right, transparent, #000 18px, #000 100%);
+}
+
+.md-table-shell.fade-end .table-node-wrapper {
+  mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 18px), transparent);
+}
+
+.md-table-shell.fade-start.fade-end .table-node-wrapper {
+  mask-image: linear-gradient(to right, transparent, #000 18px, #000 calc(100% - 18px), transparent);
+}
+
+.md-table-shell .table-node {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+.md-table-shell .table-node th,
+.md-table-shell .table-node td {
+  padding: 6px 10px;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.md-table-shell .table-node th:last-child,
+.md-table-shell .table-node td:last-child {
+  border-right: 0;
+}
+
+.md-table-shell .table-node tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.md-table-shell .table-node thead th {
+  background: var(--surface);
+  color: var(--strong);
+  font-weight: 550;
+}
+
+.md-table-shell .table-node tbody tr:hover td {
+  background: var(--raised);
+}

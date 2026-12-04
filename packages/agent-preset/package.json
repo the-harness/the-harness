@@ -1,0 +1,30 @@
+{
+  "name": "@harness/agent-preset",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./ui": "./src/ui/index.ts",
+    "./workbench": "./src/ui/workbench.ts"
+  },
+  "dependencies": {
+    "@harness/chat-session": "workspace:*",
+    "@harness/di": "workspace:*",
+    "@harness/rpc": "workspace:*",
+    "@harness/state-sync": "workspace:*",
+    "@harness/transport": "workspace:*",
+    "@harness/ui-composer": "workspace:*",
+    "@harness/ui-di": "workspace:*",
+    "@harness/ui-sessions": "workspace:*",
+    "@harness/ui-storage": "workspace:*",
+    "@harness/ui-workspace": "workspace:*",
+    "@harness/variants": "workspace:*",
+    "reactivity": "catalog:",
+    "reka-ui": "catalog:",
+    "vue": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  }
+}

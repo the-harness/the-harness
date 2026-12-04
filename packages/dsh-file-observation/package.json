@@ -1,0 +1,21 @@
+{
+  "name": "@harness/dsh-file-observation",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@harness/cwd": "workspace:*",
+    "@harness/di": "workspace:*",
+    "@harness/dsh-tool": "workspace:*",
+    "@harness/hooks": "workspace:*",
+    "@harness/llm": "workspace:*",
+    "@harness/tool-call": "workspace:*",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}

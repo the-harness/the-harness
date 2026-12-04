@@ -1,0 +1,659 @@
+<!--
+  UI reference skill: vscode-ui
+  Reference revision: 4378eb0b965339a354d357fcb5ae33d2e10bf20e
+  Reference components: TreeView, Button
+  Adaptation: Retain conversation selection colors on chat focus and use a primary action for the workspace empty state.
+  The empty-state layout follows VS Code's ViewWelcomeController (1f8d8b21a2e98baccf533e6f453156b0a323ea84).
+-->
+<script setup lang="ts">
+import { computed, nextTick, ref, shallowRef, useId, watch } from "vue";
+import { UiSessionStatusService } from "@harness/session-status/ui";
+import { Button, ContextMenu, IconButton } from "@harness/ui-components-base";
+import { useService } from "@harness/ui-di";
+import { UiSessionLauncherService } from "@harness/ui-session-launcher";
+import { UiSessionsService } from "@harness/ui-sessions";
+import {
+  TreeView,
+  type ContextMenuAnchor,
+  type TreeAction,
+  type TreeNode,
+} from "@harness/ui-tree-view";
+import { UiWorkbenchService } from "@harness/ui-workbench";
+import { openWorkspaceConfig } from "../workspaceActions.ts";
+import { UiWorkspaceService } from "@harness/ui-workspace";
+
+const workbench = useService(UiWorkbenchService);
+const workspaceService = useService(UiWorkspaceService);
+const sessionsService = useService(UiSessionsService);
+const launcher = useService(UiSessionLauncherService);
+const sessionStatus = useService(UiSessionStatusService);
+
+const workspaces = workspaceService.workspaces;
+const sessionList = computed(() => sessionsService.topLevel.value.filter((item) => !item.draft));
+const findSession = (id: string) => sessionsService.sessions.value.find((item) => item.id === id);
+const viewport = ref<HTMLElement>();
+const treeHeight = ref(0);
+const tree = ref<InstanceType<typeof TreeView>>();
+const expandedIds = ref<string[]>([]);
+const selectedId = ref("");
+const focusedId = ref<string>();
+const editingId = ref("");
+const renameDraft = ref("");
+const renameInvalid = computed(() => Boolean(editingId.value) && !renameDraft.value.trim());
+const renameErrorId = useId();
+const contextMenu = ref<InstanceType<typeof ContextMenu>>();
+const menuTarget = shallowRef<{ nodeId?: string; workspaceId?: string }>({});
+const contextMenuOpen = ref(false);
+
+const sessionActions: readonly TreeAction[] = [
+  { id: "rename", label: "Rename conversation", icon: "i-codicon-edit" },
+  { id: "open-tab", label: "Open in new tab", icon: "i-codicon-open-preview" },
+  { id: "delete", label: "Delete conversation…", icon: "i-codicon-trash" },
+];
+const workspaceActions: readonly TreeAction[] = [
+  { id: "rename-workspace", label: "Rename workspace", icon: "i-codicon-edit" },
+  { id: "duplicate-workspace", label: "Duplicate workspace", icon: "i-codicon-copy" },
+  { id: "delete-workspace", label: "Delete workspace…", icon: "i-codicon-trash" },
+];
+
+const childSessions = computed(() => {
+  const children = new Map<string, (typeof sessionList.value)[number][]>();
+  for (const session of sessionsService.sessions.value) {
+    if (session.parentId === undefined || session.draft) continue;
+    const siblings = children.get(session.parentId) ?? [];
+    siblings.push(session);
+    children.set(session.parentId, siblings);
+  }
+  return children;
+});
+
+function toSessionNode(session: (typeof sessionList.value)[number]): TreeNode {
+  const status = sessionStatus.present(session.id);
+  const pinAction: TreeAction = session.pinnedAt !== undefined
+    ? { id: "unpin", label: "Unpin conversation", icon: "i-codicon-pinned" }
+    : { id: "pin", label: "Pin conversation", icon: "i-codicon-pin" };
+  const children = childSessions.value.get(session.id)
+    ?.toSorted((a, b) => b.updatedAt - a.updatedAt)
+    .map(toSessionNode);
+  return {
+    id: session.id,
+    label: session.title,
+    description: status.description ?? session.label,
+    icon: status.icon,
+    decoration: status,
+    actions: session.parentId === undefined ? [pinAction, ...sessionActions] : sessionActions,
+    children: children?.length ? children : undefined,
+  };
+}
+
+function flattenNodes(nodes: readonly TreeNode[]): TreeNode[] {
+  return nodes.flatMap((node) => [node, ...flattenNodes(node.children ?? [])]);
+}
+
+// Child rows stay hidden until their ancestors are expanded.
+function expandAncestors(session: (typeof sessionList.value)[number]) {
+  const ids: string[] = [];
+  for (let parent = session.parentId; parent !== undefined; parent = findSession(parent)?.parentId) {
+    ids.push(parent);
+  }
+  const missing = ids.filter((id) => !expandedIds.value.includes(id));
+  if (missing.length) expandedIds.value = [...expandedIds.value, ...missing];
+}
+
+function isPinned(id: string): boolean {
+  return sessionList.value.some((session) => session.id === id && session.pinnedAt !== undefined);
+}
+
+const pinnedSessions = computed(() =>
+  sessionList.value
+    .filter((session) => session.pinnedAt !== undefined)
+    .toSorted((a, b) => (b.pinnedAt ?? 0) - (a.pinnedAt ?? 0)),
+);
+
+function sortGroupSessions(
+  sessions: readonly (typeof sessionList.value)[number][],
+): (typeof sessionList.value)[number][] {
+  return sessions.toSorted((a, b) => {
+    const aPinned = a.pinnedAt !== undefined;
+    const bPinned = b.pinnedAt !== undefined;
+    if (aPinned && bPinned) return (b.pinnedAt ?? 0) - (a.pinnedAt ?? 0);
+    if (aPinned !== bPinned) return aPinned ? -1 : 1;
+    return b.updatedAt - a.updatedAt;
+  });
+}
+
+const treeNodes = computed<TreeNode[]>(() => {
+  const workspaceIds = new Set(workspaces.value.map(({ id }) => id));
+  const workspaceNodes = workspaces.value.map((workspace) => {
+    const remote = workspaceService.getRemoteInfo(workspace.id);
+    return {
+      id: `workspace:${workspace.id}`,
+      label: workspace.name,
+      description: remote?.name,
+      icon: remote ? "i-codicon-vm-connect" : "i-codicon-folder-library",
+      children: sortGroupSessions(
+        sessionList.value.filter((session) => session.workspaceId === workspace.id),
+      ).map(toSessionNode),
+      actions: workspaceActions,
+    };
+  });
+  const ungrouped = sortGroupSessions(
+    sessionList.value.filter((session) => !workspaceIds.has(session.workspaceId)),
+  ).map(toSessionNode);
+  return [...ungrouped, ...workspaceNodes];
+});
+
+function expandWorkspace(id: string) {
+  const nodeId = `workspace:${id}`;
+  if (workspaceService.getWorkspace(id) && !expandedIds.value.includes(nodeId)) {
+    expandedIds.value = [...expandedIds.value, nodeId];
+  }
+}
+
+watch(
+  () => workspaces.value.map(({ id }) => id),
+  (ids, previous) => {
+    for (const id of ids) {
+      if (!previous?.includes(id)) expandWorkspace(id);
+    }
+  },
+  { immediate: true },
+);
+const knownSessionIds = new Set(sessionsService.sessions.value.map((s) => s.id));
+watch(
+  () => sessionsService.sessions.value,
+  (list) => {
+    for (const session of list) {
+      if (!knownSessionIds.has(session.id)) {
+        knownSessionIds.add(session.id);
+        if (session.parentId) expandAncestors(session);
+      }
+    }
+  },
+);
+const primarySession = computed(() => {
+  const target = workbench.primaryTarget.value;
+  const session = target?.kind === "session" && target.id ? findSession(target.id) : undefined;
+  return session?.draft ? undefined : session;
+});
+watch(
+  [() => workbench.primaryTarget.value, () => primarySession.value?.id],
+  ([target]) => {
+    if (target?.kind === "workspace" && target.id) {
+      selectedId.value = `workspace:${target.id}`;
+      return;
+    }
+    if (target?.kind === "session" && target.id) {
+      const session = primarySession.value;
+      selectedId.value = target.id;
+      if (!session) return;
+      expandWorkspace(session.workspaceId);
+      expandAncestors(session);
+      void nextTick(() => tree.value?.reveal(session.id));
+      return;
+    }
+    selectedId.value = "";
+  },
+  { immediate: true },
+);
+watch(viewport, (element, _, onCleanup) => {
+  if (!element) return;
+  const measure = () => {
+    treeHeight.value = element.clientHeight;
+  };
+  const observer = new ResizeObserver(measure);
+  measure();
+  observer.observe(element);
+  onCleanup(() => observer.disconnect());
+});
+
+function activateTreeSelection(id: string) {
+  selectedId.value = id;
+  if (id.startsWith("workspace:")) {
+    const workspace = workspaceService.getWorkspace(id.slice("workspace:".length));
+    if (workspace) openWorkspaceConfig(workbench, workspaceService, workspace);
+  } else {
+    const session = findSession(id);
+    if (!session) return;
+    workspaceService.activeWorkspaceId.value = session.workspaceId;
+    sessionsService.hooks.open.run(session, (item) => {
+      sessionsService.activeId.value = item.id;
+      workbench.openPrimary("session", item.id);
+      launcher.focusComposer(item.id);
+    });
+  }
+}
+
+const visibleSelectedIds = computed({
+  get: () => (selectedId.value ? [selectedId.value] : []),
+  set: ([id]: string[]) => {
+    if (!id) return;
+    activateTreeSelection(id);
+  },
+});
+
+function onViewportClick(event: MouseEvent) {
+  const target = event.target;
+  if (!(target instanceof Element)) return;
+  const control = target.closest("button, input, textarea, select, a[href], [contenteditable]");
+  if (control) return;
+  const row = target.closest<HTMLElement>(".vc-tree-row");
+  const id = row?.dataset.id;
+  if (id && id === selectedId.value) {
+    activateTreeSelection(id);
+  }
+}
+
+function createConversation(workspaceId: string) {
+  workspaceService.activeWorkspaceId.value = workspaceId;
+  expandWorkspace(workspaceId);
+  launcher.openDraft(workspaceId);
+}
+
+function preserveComposerFocus(event: MouseEvent) {
+  if (event.button !== 0 || !document.activeElement?.closest(".chat-panel .composer")) return;
+  const target = event.target;
+  if (!(target instanceof Element)) return;
+  const row = target.closest<HTMLElement>(".vc-tree-row");
+  if (!row?.dataset.id || row.dataset.id.startsWith("workspace:")) return;
+  const control = target.closest(
+    "button, input, textarea, select, a[href], [contenteditable], [tabindex]",
+  );
+  if (control && row.contains(control)) return;
+  event.preventDefault();
+  event.stopPropagation();
+}
+
+async function startRename(id: string) {
+  const session = findSession(id);
+  const workspace = id.startsWith("workspace:") ? workspaceService.getWorkspace(id.slice("workspace:".length)) : undefined;
+  if (!session && !workspace) return;
+  editingId.value = id;
+  renameDraft.value = workspace?.name ?? session!.title;
+  await nextTick();
+  const input = viewport.value?.querySelector<HTMLInputElement>(".session-rename");
+  input?.focus();
+  input?.select();
+}
+
+function finishRename(commit: boolean, restoreFocus = true) {
+  const id = editingId.value;
+  const title = renameDraft.value.trim();
+  if (!id || (commit && !title && restoreFocus)) return;
+  editingId.value = "";
+  if (commit && title) {
+    if (id.startsWith("workspace:")) workspaceService.renameWorkspace(id.slice("workspace:".length), title);
+    else sessionsService.renameSession(id, title);
+  }
+  if (!restoreFocus) return;
+  void nextTick(() => {
+    const hasRow = flattenNodes(treeNodes.value).some((node) => node.id === id);
+    tree.value?.focus(hasRow ? id : undefined);
+  });
+}
+
+function renameFocused(event: KeyboardEvent) {
+  const id = focusedId.value ?? selectedId.value;
+  if (!id) return;
+  event.preventDefault();
+  void startRename(id);
+}
+
+function onRenameKeydown(event: KeyboardEvent) {
+  if (event.isComposing) return;
+  if (event.key === "Enter" || event.key === "Escape") {
+    event.preventDefault();
+    finishRename(event.key === "Enter");
+  }
+}
+
+function deleteWorkspace(id: string, name: string) {
+  const sessions = sessionsService.sessions.value.filter(
+    (session) => !session.draft && session.workspaceId === id,
+  );
+  const message = sessions.length
+    ? `Delete “${name}” and its ${sessions.length === 1 ? "conversation" : `${sessions.length} conversations`}?`
+    : `Delete “${name}”?`;
+  if (!window.confirm(message)) return;
+  const deletingPrimaryWorkspace =
+    workbench.primaryTarget.value?.kind === "workspace" && workbench.primaryTarget.value.id === id;
+  workspaceService.removeWorkspace(id);
+  sessionsService.removeWorkspaceSessions(id);
+  if (deletingPrimaryWorkspace) {
+    workbench.clearPrimary();
+  }
+  if (selectedId.value === `workspace:${id}`) {
+    selectedId.value = "";
+  }
+}
+
+function onAction(action: TreeAction, node: TreeNode) {
+  switch (action.id) {
+    case "duplicate-workspace": {
+      const copy = workspaceService.duplicateWorkspace(node.id.slice("workspace:".length));
+      if (copy) {
+        selectedId.value = `workspace:${copy.id}`;
+        openWorkspaceConfig(workbench, workspaceService, copy);
+      }
+      break;
+    }
+    case "delete-workspace":
+      deleteWorkspace(node.id.slice("workspace:".length), node.label);
+      break;
+    case "rename-workspace":
+    case "pin":
+      sessionsService.pinSession(id);
+      break;
+    case "unpin":
+      sessionsService.unpinSession(id);
+      break;
+    case "rename":
+      void startRename(node.id);
+      break;
+    case "open-tab": {
+      const session = findSession(node.id);
+      if (session) sessionsService.hooks.open.run(session, () => {});
+      break;
+    }
+    case "delete":
+      if (window.confirm(`Delete “${node.label}”?`)) {
+        sessionsService.removeSession(node.id);
+      }
+      break;
+  }
+}
+
+const menuNode = computed(() => flattenNodes(treeNodes.value).find((node) => node.id === menuTarget.value.nodeId));
+const openFolder = computed(() => {
+  const action = workbench.panels().find((panel) => panel.id === "sessions")?.titleActions
+    ?.find((action) => action.id === "open-folder-as-workspace");
+  return action && "run" in action ? action.run : undefined;
+});
+const menuGroups = computed(() => {
+  const node = menuNode.value;
+  if (menuTarget.value.nodeId && !node) return [];
+  const workspaceId = node?.id.startsWith("workspace:") ? node.id.slice("workspace:".length) : menuTarget.value.workspaceId;
+  return sessionsService.menu.resolve({
+    node, workspaceId, canCollapse: !!expandedIds.value.length,
+    createConversation: () => {
+      if (workspaceId) createConversation(workspaceId);
+      else launcher.openDraft();
+    },
+    open: () => { if (node) visibleSelectedIds.value = [node.id]; },
+    runAction: (action) => { if (node) void onAction(action, node); },
+    openFolder: openFolder.value,
+    collapseAll: () => { expandedIds.value = []; },
+  });
+});
+
+async function openContextMenu(
+  node: TreeNode | undefined,
+  event: MouseEvent | KeyboardEvent,
+  anchor?: ContextMenuAnchor,
+) {
+  menuTarget.value = { nodeId: node?.id, workspaceId: workspaceService.currentWorkspace.value?.id };
+  if (!menuGroups.value.length) return;
+  event.preventDefault();
+  event.stopPropagation();
+  const focusTarget = viewport.value?.querySelector<HTMLElement>('[role="tree"]');
+  const menuAnchor = event instanceof MouseEvent ? event : anchor instanceof HTMLElement ? anchor : focusTarget;
+  if (!menuAnchor) return;
+  await nextTick();
+  contextMenu.value?.show(menuAnchor, focusTarget ?? undefined);
+}
+
+function onBackgroundKeydown(event: KeyboardEvent) {
+  if (event.defaultPrevented || event.isComposing || event.keyCode === 229 ||
+    (event.key !== "ContextMenu" && !(event.shiftKey && event.key === "F10"))) return;
+  if (event.target instanceof HTMLElement && event.target.closest("input, textarea, [contenteditable]")) return;
+  void openContextMenu(undefined, event);
+}
+</script>
+
+<template>
+  <section
+    class="sessions-panel panel-fill"
+    :class="{ 'current-conversation-selected': workbench.primaryTarget.value?.kind === 'session' && selectedId === workbench.primaryTarget.value.id }"
+    @mousedown.capture="preserveComposerFocus"
+  >
+    <div ref="viewport" class="navigator-viewport" @click="onViewportClick" @keydown="onBackgroundKeydown" @contextmenu="openContextMenu(undefined, $event)">
+      <div v-if="pinnedSessions.length" class="sessions-section">
+        <div class="sessions-section-header">Pinned</div>
+        <div class="pinned-list" role="list" aria-label="Pinned conversations">
+          <div
+            v-for="session in pinnedSessions"
+            :key="session.id"
+            class="pinned-row"
+            :class="{ selected: selectedId === session.id }"
+            role="listitem"
+            @click="selectedId = session.id; openConversation(session.id)"
+            @contextmenu.stop="openContextMenu(toSessionNode(session), $event)"
+          >
+            <span class="pinned-title" :title="session.title">{{ session.title }}</span>
+            <IconButton
+              class="session-unpin"
+              icon="i-codicon-pinned"
+              label="Unpin conversation"
+              title="Unpin conversation"
+              @click.stop="sessionsService.unpinSession(session.id)"
+            />
+          </div>
+        </div>
+      </div>
+      <div v-if="pinnedSessions.length && treeNodes.length" class="sessions-section-header">Sessions</div>
+      <TreeView
+        v-if="treeNodes.length"
+        ref="tree"
+        v-model:expanded-ids="expandedIds"
+        v-model:selected-ids="visibleSelectedIds"
+        :nodes="treeNodes"
+        :multiple="false"
+        :height="treeHeight"
+        aria-label="Conversations"
+        @contextmenu="openContextMenu"
+        @focus-change="focusedId = $event"
+        @keydown.f2="renameFocused"
+      >
+        <template #label="{ node }">
+          <input
+            v-if="editingId === node.id"
+            v-model="renameDraft"
+            class="session-rename"
+            :class="{ invalid: renameInvalid }"
+            :aria-label="editingId.startsWith('workspace:') ? 'Workspace name' : 'Conversation title'"
+            :aria-invalid="renameInvalid ? 'true' : undefined"
+            :aria-describedby="renameInvalid ? renameErrorId : undefined"
+            spellcheck="false"
+            autocomplete="off"
+            @mousedown.stop
+            @click.stop
+            @contextmenu.stop
+            @keydown.stop="onRenameKeydown"
+            @blur="finishRename(true, false)"
+          />
+          <span v-else class="vc-tree-label" :title="node.label">{{ node.label }}</span>
+        </template>
+        <template #actions="{ node }">
+          <IconButton
+            v-if="node.id.startsWith('workspace:')"
+            class="workspace-add"
+            icon="i-codicon-new-session"
+            label="New conversation here"
+            :title="`New conversation in ${node.label}`"
+            @click.stop="createConversation(node.id.slice('workspace:'.length))"
+          />
+          <IconButton
+            v-else-if="isPinned(node.id)"
+            class="session-unpin"
+            icon="i-codicon-pinned"
+            label="Unpin conversation"
+            title="Unpin conversation"
+            @click.stop="sessionsService.unpinSession(node.id)"
+          />
+        </template>
+      </TreeView>
+      <div v-else-if="!workspaceService.synced.value || !sessionsService.synced.value" class="panel-skeleton" aria-hidden="true">
+        <div v-for="w in [62, 78, 54, 70, 48]" :key="w" class="panel-skeleton-row">
+          <span class="panel-skeleton-bar" :style="{ width: `${w}%` }" />
+        </div>
+      </div>
+      <div v-else class="workspace-empty">
+        <p role="status">No workspaces yet.</p>
+        <Button v-if="openFolder" variant="primary" class="add-workspace" @click="openFolder">
+          Add Workspace
+        </Button>
+      </div>
+    </div>
+    <p v-if="renameInvalid" :id="renameErrorId" class="navigator-error" role="alert">
+      Enter a name.
+    </p>
+    <ContextMenu ref="contextMenu" v-model:open="contextMenuOpen" :groups="menuGroups"
+      :label="menuNode ? `Actions for ${menuNode.label}` : 'Conversations actions'" />
+  </section>
+</template>
+
+<style scoped>
+.sessions-panel {
+  background: var(--surface);
+}
+
+.dock-container:has(.dv-groupview:focus-within .chat-panel)
+  .sessions-panel.current-conversation-selected
+  :deep(.vc-tree-row.selected) {
+  background: var(--active-selection);
+  outline: 1px solid var(--selection-border);
+  outline-offset: -1px;
+}
+
+.sessions-section {
+  border-bottom: 1px solid var(--panel-border);
+}
+
+.sessions-section-header {
+  display: flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--foreground);
+  user-select: none;
+}
+
+.pinned-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.pinned-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  height: 22px;
+  padding: 0 6px 0 12px;
+  font-size: 13px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.pinned-row:hover {
+  background: var(--list-hover-background);
+}
+
+.pinned-row.selected {
+  background: var(--inactive-selection);
+}
+
+.pinned-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+  min-width: 0;
+}
+
+.session-unpin {
+  flex-shrink: 0;
+  opacity: 0.8;
+}
+
+.session-unpin:hover {
+  opacity: 1;
+}
+
+.navigator-viewport {
+  flex: 1;
+  min-height: 0;
+}
+
+.workspace-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1em;
+  padding: 1em 20px;
+}
+
+.workspace-empty p {
+  width: 100%;
+}
+
+.add-workspace {
+  width: 100%;
+  max-width: 300px;
+}
+
+.add-workspace:focus-visible {
+  background: var(--button-hover);
+  outline-offset: 2px;
+}
+
+.navigator-viewport :deep(.vc-tree-row .actions:has(.workspace-add)) {
+  display: flex;
+}
+
+.workspace-add:hover,
+.workspace-add:focus-visible {
+  color: var(--strong);
+}
+
+.navigator-viewport :deep(.vc-tree-row .vc-tree-description) {
+  display: block;
+  max-width: 38%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.session-rename {
+  flex: 1;
+}
+
+.navigator-error {
+  padding: 4px 8px;
+  color: var(--error-fg);
+  background: var(--error-bg);
+  font-size: 12px;
+}
+
+.panel-skeleton {
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.panel-skeleton-row {
+  height: 14px;
+  display: flex;
+  align-items: center;
+}
+
+.panel-skeleton-bar {
+  height: 10px;
+  border-radius: 3px;
+  background: var(--hover);
+}
+</style>

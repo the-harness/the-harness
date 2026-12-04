@@ -1,0 +1,24 @@
+{
+  "name": "@harness/vscode-window-compat",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@harness/di": "workspace:*",
+    "@harness/ui-di": "workspace:*",
+    "@harness/ui-editor": "workspace:*",
+    "@harness/ui-notifications": "workspace:*",
+    "@harness/ui-workbench": "workspace:*",
+    "@harness/variants": "workspace:*",
+    "@harness/vscode-contributions": "workspace:*",
+    "@harness/vscode-types": "workspace:*",
+    "@harness/vscode-workspace-compat": "workspace:*",
+    "monaco-editor": "catalog:",
+    "vue": "catalog:"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  }
+}

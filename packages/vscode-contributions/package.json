@@ -1,0 +1,22 @@
+{
+  "name": "@harness/vscode-contributions",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./contribution-state": "./src/contribution-state.ts",
+    "./semantic-scopes": "./src/semantic-scopes.ts"
+  },
+  "dependencies": {
+    "jsonc-parser": "^3.3.1",
+    "monaco-editor": "catalog:",
+    "picomatch": "^4.0.7",
+    "vscode-oniguruma": "^2.0.1",
+    "vscode-textmate": "^9.3.2",
+    "vue": "catalog:"
+  },
+  "devDependencies": {
+    "@types/picomatch": "^4.0.2",
+    "typescript": "catalog:"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "@harness/deepseek-llm",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@harness/auth": "workspace:*",
+    "@harness/deepseek-core": "workspace:*",
+    "@harness/deepseek-files": "workspace:*",
+    "@harness/deepseek-web": "workspace:*",
+    "@harness/di": "workspace:*",
+    "@harness/files": "workspace:*",
+    "@harness/llm": "workspace:*",
+    "@harness/llm-tool-update": "workspace:*",
+    "reactivity": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "@harness/vscode-workspace-compat",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./model-uri": "./src/model-uri.ts"
+  },
+  "dependencies": {
+    "@harness/di": "workspace:*",
+    "@harness/ui-editor": "workspace:*",
+    "@harness/ui-workspace": "workspace:*",
+    "@harness/vscode-types": "workspace:*",
+    "monaco-editor": "catalog:",
+    "vue": "catalog:"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  }
+}

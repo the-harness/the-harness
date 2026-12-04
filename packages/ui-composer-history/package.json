@@ -1,0 +1,18 @@
+{
+  "name": "@harness/ui-composer-history",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@harness/di": "workspace:*",
+    "@harness/llm": "workspace:*",
+    "@harness/ui-chat-transcript": "workspace:*",
+    "@harness/ui-composer": "workspace:*",
+    "vue": "catalog:"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  }
+}

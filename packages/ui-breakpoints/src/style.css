@@ -1,0 +1,16 @@
+.monaco-editor .harness-breakpoint::after {
+  content: "";
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--red);
+  margin: auto;
+}
+
+.monaco-editor .harness-breakpoint.disabled::after {
+  background: transparent;
+  border: 2px solid var(--red);
+}

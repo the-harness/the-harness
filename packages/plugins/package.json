@@ -1,0 +1,31 @@
+{
+  "name": "@harness/plugins",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./ui": "./src/ui/index.ts",
+    "./web": "./src/ui/web.ts",
+    "./web-entry": "./src/ui/web-entry.ts",
+    "./types": "./src/types.ts"
+  },
+  "dependencies": {
+    "@harness/di": "workspace:*",
+    "@harness/rpc": "workspace:*",
+    "@harness/sqlite": "workspace:*",
+    "@harness/state-sync": "workspace:*",
+    "@harness/transport": "workspace:*",
+    "@harness/ui-notifications": "workspace:*",
+    "@harness/variants": "workspace:*",
+    "reactivity": "catalog:",
+    "resolve.exports": "^2.0.4",
+    "semver": "^7.8.5",
+    "vue": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "@types/semver": "^7.7.1",
+    "typescript": "catalog:"
+  }
+}

@@ -1,0 +1,1113 @@
+import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
+import { Readable, Writable } from "node:stream";
+import {
+  client as createAcpClient,
+  methods,
+  ndJsonStream,
+  PROTOCOL_VERSION,
+  type AvailableCommand,
+  type ClientConnection,
+  type ContentBlock as AcpContentBlock,
+  type RequestPermissionRequest,
+  type RequestPermissionResponse,
+  type SessionNotification,
+  type ToolCallContent,
+} from "@agentclientprotocol/sdk";
+import {
+  AssistantMessage,
+  DeveloperMessage,
+  extractText,
+  ImageBlock,
+  TextBlock,
+  ThinkingBlock,
+  ToolCallBlock,
+  ToolResultMessage,
+  UserMessage,
+  type ContentBlock,
+  type LlmChunk,
+  type LlmRequest,
+  type LlmResponse,
+  type LlmStopReason,
+  type LlmStream,
+  type LlmUsage,
+} from "@harness/llm";
+import { SessionCatalog } from "@harness/session-catalog";
+import { BuiltinSlashCommand, SlashCommandRegistry } from "@harness/slash-commands";
+import { ToolCallService } from "@harness/tool-call";
+import {
+  SessionInteractionService,
+  UserInputInteraction,
+  type UserInputResponse,
+} from "@harness/user-interaction";
+import { readAcpTextFile, writeAcpTextFile } from "./fs.ts";
+import { AcpClientTerminals } from "@harness/acp-terminals";
+
+export const ACP_SESSION_ID_META_KEY = "core:acp-coding-agent:session-id";
+const MAX_STDERR_CHARS = 4096;
+
+export interface AcpModelInfo {
+  readonly id: string;
+  readonly name: string;
+  readonly description?: string;
+  readonly reasoning?: readonly string[];
+  readonly defaultReasoning?: string;
+}
+
+export interface AcpModeInfo {
+  readonly id: string;
+  readonly name: string;
+  readonly description?: string;
+}
+
+export interface AcpSessionCapabilities {
+  readonly models: readonly AcpModelInfo[];
+  readonly currentModelId?: string;
+  readonly modes: readonly AcpModeInfo[];
+  readonly currentModeId?: string;
+  readonly contextWindow?: number;
+}
+
+export interface AcpRuntimeOptions {
+  readonly presetId: string;
+  readonly sessionId: string;
+  readonly command: string;
+  readonly args: readonly string[];
+  readonly env?: Readonly<Record<string, string>>;
+  readonly cwd: string;
+  readonly permissionMode: "ask" | "auto";
+  readonly catalog: SessionCatalog;
+  readonly interaction?: SessionInteractionService;
+  readonly toolCall?: ToolCallService;
+  readonly slashCommands?: SlashCommandRegistry;
+  readonly getModelId?: () => string | undefined;
+  readonly getReasoning?: () => string | boolean | undefined;
+  readonly getModeId?: () => string | undefined;
+  readonly onCapabilities?: (caps: AcpSessionCapabilities) => void;
+  readonly onTitle?: (title: string) => void;
+}
+
+interface TrackedToolCall {
+  readonly id: string;
+  name: string;
+  arguments: string;
+  hasInput: boolean;
+  outputText: string;
+  emittedOutput: string;
+  isError: boolean;
+  completed: boolean;
+}
+
+interface ActiveTurn {
+  readonly blocks: ContentBlock[];
+  readonly toolCalls: Map<string, TrackedToolCall>;
+  readonly toolOrder: string[];
+  readonly signal?: AbortSignal;
+  usage?: LlmUsage;
+  pushChunk: (chunk: LlmChunk) => void;
+}
+
+export class AcpSessionRuntime {
+  private readonly options: AcpRuntimeOptions;
+  private readonly terminals: AcpClientTerminals;
+  private child: ChildProcessWithoutNullStreams | undefined;
+  private connection: ClientConnection | undefined;
+  private acpSessionId: string | undefined;
+  private connectPromise: Promise<void> | undefined;
+  private activeTurn: ActiveTurn | undefined;
+  private lastTurnToolCalls: ReadonlyMap<string, TrackedToolCall> | undefined;
+  private replayingLoad = false;
+  private stderrTail = "";
+  private availableCommands: readonly AvailableCommand[] = [];
+  private currentModelId: string | undefined;
+  private modelConfigId: string | undefined;
+  private availableModelIds = new Set<string>();
+  private currentThoughtLevel: string | undefined;
+  private thoughtConfigId: string | undefined;
+  private availableThoughtLevels = new Set<string>();
+  private currentModeId: string | undefined;
+  private modeConfigId: string | undefined;
+  private availableModeIds = new Set<string>();
+  private contextWindow: number | undefined;
+  private needsHistorySeed = false;
+  private disposed = false;
+
+  constructor(options: AcpRuntimeOptions) {
+    this.options = options;
+    this.terminals = new AcpClientTerminals(options.cwd);
+
+    if (options.slashCommands) {
+      options.slashCommands.hooks.collect.use((_, next) => [
+        ...this.availableCommands.map((cmd) =>
+          Object.assign(new BuiltinSlashCommand(), {
+            name: cmd.name,
+            description: cmd.description,
+            requiresArgs: Boolean(cmd.input?.hint),
+            argumentHint: cmd.input?.hint,
+            execute: () => {},
+          }),
+        ),
+        ...next(),
+      ]);
+    }
+  }
+
+  streamPrompt(request: LlmRequest): LlmStream {
+    const queue: LlmChunk[] = [];
+    let waiter: (() => void) | undefined;
+    let finished = false;
+    let resolveResult!: (value: LlmResponse) => void;
+    let rejectResult!: (reason: unknown) => void;
+
+    const resultPromise = new Promise<LlmResponse>((resolve, reject) => {
+      resolveResult = resolve;
+      rejectResult = reject;
+    });
+
+    const wake = () => {
+      waiter?.();
+      waiter = undefined;
+    };
+
+    const pushChunk = (chunk: LlmChunk) => {
+      if (finished) return;
+      queue.push(chunk);
+      wake();
+    };
+
+    const run = async () => {
+      const turn: ActiveTurn = {
+        blocks: [],
+        toolCalls: new Map(),
+        toolOrder: [],
+        signal: request.signal,
+        pushChunk,
+      };
+      this.activeTurn = turn;
+
+      const onAbort = () => {
+        if (this.connection && this.acpSessionId) {
+          void this.connection.agent.notify(methods.agent.session.cancel, {
+            sessionId: this.acpSessionId,
+          });
+        }
+      };
+      request.signal?.addEventListener("abort", onAbort, { once: true });
+
+      try {
+        await this.ensureSession();
+        request.signal?.throwIfAborted();
+
+        const desiredModelId = this.options.getModelId?.();
+        if (
+          desiredModelId &&
+          desiredModelId !== this.currentModelId &&
+          this.availableModelIds.has(desiredModelId)
+        ) {
+          if (this.modelConfigId) {
+            await this.connection!.agent.request(methods.agent.session.setConfigOption, {
+              sessionId: this.acpSessionId!,
+              configId: this.modelConfigId,
+              value: desiredModelId,
+            });
+          } else {
+            await this.connection!.agent.request(methods.agent.session.setModel, {
+              sessionId: this.acpSessionId!,
+              modelId: desiredModelId,
+            });
+          }
+          this.currentModelId = desiredModelId;
+        }
+
+        const desiredReasoning = this.options.getReasoning?.();
+        if (
+          typeof desiredReasoning === "string" &&
+          this.thoughtConfigId &&
+          desiredReasoning !== this.currentThoughtLevel &&
+          this.availableThoughtLevels.has(desiredReasoning)
+        ) {
+          await this.connection!.agent.request(methods.agent.session.setConfigOption, {
+            sessionId: this.acpSessionId!,
+            configId: this.thoughtConfigId,
+            value: desiredReasoning,
+          });
+          this.currentThoughtLevel = desiredReasoning;
+        }
+
+        const desiredModeId = this.options.getModeId?.();
+        if (
+          desiredModeId &&
+          desiredModeId !== this.currentModeId &&
+          this.availableModeIds.has(desiredModeId)
+        ) {
+          if (this.modeConfigId) {
+            await this.connection!.agent.request(methods.agent.session.setConfigOption, {
+              sessionId: this.acpSessionId!,
+              configId: this.modeConfigId,
+              value: desiredModeId,
+            });
+          } else {
+            await this.connection!.agent.request(methods.agent.session.setMode, {
+              sessionId: this.acpSessionId!,
+              modeId: desiredModeId,
+            });
+          }
+          this.currentModeId = desiredModeId;
+        }
+
+        const promptBlocks = extractPromptBlocks(request.messages, this.needsHistorySeed);
+        if (promptBlocks.length === 0) {
+          throw new Error("No user prompt content to send to ACP agent.");
+        }
+        this.needsHistorySeed = false;
+
+        const promptResult = await this.connection!.agent.request(methods.agent.session.prompt, {
+          sessionId: this.acpSessionId!,
+          prompt: promptBlocks,
+        });
+
+        const message = AssistantMessage.create({
+          provider: "acp",
+          model: this.currentModelId ?? this.options.presetId,
+          content: turn.blocks,
+        });
+        const stopReason = mapStopReason(promptResult.stopReason, request.signal?.aborted);
+        const usage = mergeUsage(promptResult.usage, turn.usage);
+        const response: LlmResponse = {
+          message,
+          stopReason,
+          usage,
+        };
+        this.lastTurnToolCalls = turn.toolCalls;
+        pushChunk({ type: "finish", response });
+        finished = true;
+        wake();
+        resolveResult(response);
+      } catch (error) {
+        finished = true;
+        wake();
+        if (request.signal?.aborted) {
+          const message = AssistantMessage.create({
+            provider: "acp",
+            model: this.options.presetId,
+            content: turn.blocks,
+          });
+          resolveResult({ message, stopReason: "aborted" });
+        } else {
+          rejectResult(error);
+        }
+      } finally {
+        request.signal?.removeEventListener("abort", onAbort);
+        if (this.activeTurn === turn) {
+          this.activeTurn = undefined;
+        }
+      }
+    };
+
+    void run();
+
+    return {
+      result: () => resultPromise,
+      async *[Symbol.asyncIterator]() {
+        let index = 0;
+        while (true) {
+          while (index < queue.length) {
+            yield queue[index++]!;
+          }
+          if (finished) return;
+          await new Promise<void>((resolve) => {
+            waiter = resolve;
+          });
+        }
+      },
+    };
+  }
+
+  collectToolResults(message: AssistantMessage): ToolResultMessage[] {
+    const toolCalls = this.activeTurn?.toolCalls ?? this.lastTurnToolCalls;
+    this.lastTurnToolCalls = undefined;
+    const results: ToolResultMessage[] = [];
+    for (const block of message.content) {
+      if (!(block instanceof ToolCallBlock)) continue;
+      const tracked = toolCalls?.get(block.id);
+      const text = tracked?.outputText ?? "";
+      results.push(
+        ToolResultMessage.create({
+          toolCallId: block.id,
+          toolName: block.name,
+          isError: tracked?.isError ?? false,
+          content: [TextBlock.create({ text })],
+        }),
+      );
+    }
+    return results;
+  }
+
+  dispose(): void {
+    this.disposed = true;
+    this.terminals.dispose();
+    this.connection?.close();
+    this.connection = undefined;
+    if (this.child && !this.child.killed) {
+      this.child.kill("SIGTERM");
+    }
+    this.child = undefined;
+    this.acpSessionId = undefined;
+    this.connectPromise = undefined;
+  }
+
+  private async ensureSession(): Promise<void> {
+    if (this.connection && this.acpSessionId) return;
+    if (!this.connectPromise) {
+      this.connectPromise = this.connect().catch((error) => {
+        this.connectPromise = undefined;
+        throw error;
+      });
+    }
+    await this.connectPromise;
+  }
+
+  private async connect(): Promise<void> {
+    if (this.disposed) throw new Error("ACP session runtime is disposed.");
+
+    const env: NodeJS.ProcessEnv = { ...process.env, ...this.options.env };
+    const child = spawn(this.options.command, [...this.options.args], {
+      cwd: this.options.cwd,
+      env,
+      stdio: ["pipe", "pipe", "pipe"],
+    });
+    this.child = child;
+    this.stderrTail = "";
+
+    child.stderr.on("data", (chunk: Buffer) => {
+      this.stderrTail = (this.stderrTail + chunk.toString("utf8")).slice(-MAX_STDERR_CHARS);
+    });
+
+    const exitError = new Promise<never>((_, reject) => {
+      child.once("error", (err) => reject(err));
+      child.once("exit", (code, signal) => {
+        const detail = this.stderrTail.trim();
+        const reason = signal ? `signal ${signal}` : `code ${code ?? "unknown"}`;
+        reject(
+          new Error(
+            detail
+              ? `ACP process exited (${reason}): ${detail}`
+              : `ACP process exited (${reason}).`,
+          ),
+        );
+      });
+    });
+
+    const stream = ndJsonStream(
+      Writable.toWeb(child.stdin) as WritableStream<Uint8Array>,
+      Readable.toWeb(child.stdout) as ReadableStream<Uint8Array>,
+    );
+
+    const connection = createAcpClient({ name: "harness" })
+      .onRequest(methods.client.fs.readTextFile, ({ params }) =>
+        readAcpTextFile(params, this.options.cwd),
+      )
+      .onRequest(methods.client.fs.writeTextFile, ({ params }) =>
+        writeAcpTextFile(params, this.options.cwd),
+      )
+      .onRequest(methods.client.terminal.create, ({ params }) => this.terminals.create(params))
+      .onRequest(methods.client.terminal.output, ({ params }) => this.terminals.output(params))
+      .onRequest(methods.client.terminal.waitForExit, ({ params }) =>
+        this.terminals.waitForExit(params),
+      )
+      .onRequest(methods.client.terminal.kill, ({ params }) => this.terminals.kill(params))
+      .onRequest(methods.client.terminal.release, ({ params }) => this.terminals.release(params))
+      .onRequest(methods.client.session.requestPermission, ({ params }) =>
+        this.handlePermission(params),
+      )
+      .onNotification(methods.client.session.update, ({ params }) => {
+        this.handleSessionUpdate(params);
+      })
+      .connect(stream);
+
+    this.connection = connection;
+    void connection.closed.finally(() => {
+      if (this.connection === connection) {
+        this.connection = undefined;
+        this.acpSessionId = undefined;
+        this.connectPromise = undefined;
+      }
+    });
+
+    const handshake = (async () => {
+      const init = await connection.agent.request(methods.agent.initialize, {
+        protocolVersion: PROTOCOL_VERSION,
+        clientInfo: { name: "harness", version: "1.0.0" },
+        clientCapabilities: {
+          fs: { readTextFile: true, writeTextFile: true },
+          terminal: true,
+        },
+      });
+
+      const savedId = this.options.catalog.get(this.options.sessionId)?.meta?.[
+        ACP_SESSION_ID_META_KEY
+      ];
+      if (typeof savedId === "string" && savedId && init.agentCapabilities?.loadSession) {
+        try {
+          this.replayingLoad = true;
+          const loaded = await connection.agent.request(methods.agent.session.load, {
+            sessionId: savedId,
+            cwd: this.options.cwd,
+            mcpServers: [],
+          });
+          this.acpSessionId = savedId;
+          this.needsHistorySeed = false;
+          this.reportCapabilities(loaded.models, loaded.modes, loaded.configOptions);
+          return;
+        } catch {
+          // Fall back to creating a fresh ACP session if loading fails.
+        } finally {
+          this.replayingLoad = false;
+        }
+      }
+
+      const createSession = () =>
+        connection.agent.request(methods.agent.session.new, {
+          cwd: this.options.cwd,
+          mcpServers: [],
+        });
+
+      let created;
+      try {
+        created = await createSession();
+      } catch (error) {
+        if (!isAuthRequiredError(error) || !init.authMethods?.length || !this.options.interaction) {
+          throw error;
+        }
+        const chosenMethod = await this.promptAuthMethod(init.authMethods);
+        if (!chosenMethod) throw error;
+        await connection.agent.request(methods.agent.authenticate, { methodId: chosenMethod });
+        created = await createSession();
+      }
+      this.acpSessionId = created.sessionId;
+      this.needsHistorySeed = true;
+      this.reportCapabilities(created.models, created.modes, created.configOptions);
+      const summary = this.options.catalog.get(this.options.sessionId);
+      if (summary) {
+        this.options.catalog.setMeta(this.options.sessionId, {
+          ...summary.meta,
+          [ACP_SESSION_ID_META_KEY]: created.sessionId,
+        });
+      }
+    })();
+
+    await Promise.race([handshake, exitError]);
+  }
+
+  private reportCapabilities(
+    models: RawSessionModels | null | undefined,
+    modes?: RawSessionModes | null,
+    configOptions?: readonly RawSessionConfigOption[] | null,
+  ): void {
+    const mapped = mapSessionCapabilities(models, modes, configOptions);
+    if (!mapped) return;
+    this.currentModelId = mapped.currentModelId;
+    this.modelConfigId = mapped.modelConfigId;
+    this.availableModelIds = new Set(mapped.models.map((m) => m.id));
+    this.currentThoughtLevel = mapped.currentThoughtLevel;
+    this.thoughtConfigId = mapped.thoughtConfigId;
+    this.availableThoughtLevels = new Set(mapped.thoughtLevels);
+    this.currentModeId = mapped.currentModeId;
+    this.modeConfigId = mapped.modeConfigId;
+    this.availableModeIds = new Set(mapped.modes.map((m) => m.id));
+    this.options.onCapabilities?.({
+      models: mapped.models,
+      currentModelId: mapped.currentModelId,
+      modes: mapped.modes,
+      currentModeId: mapped.currentModeId,
+      contextWindow: this.contextWindow,
+    });
+  }
+
+  private async promptAuthMethod(
+    authMethods: readonly { readonly id: string; readonly name: string; readonly description?: string | null }[],
+  ): Promise<string | undefined> {
+    if (!this.options.interaction) return undefined;
+    const result = await this.options.interaction.request<UserInputResponse>(
+      UserInputInteraction.create({
+        callId: `acp-auth-${Date.now()}`,
+        questions: [
+          {
+            id: "authMethod",
+            header: "Sign in",
+            question: "This ACP agent requires authentication. Choose a sign-in method:",
+            options: authMethods.map((method) => ({
+              label: method.name,
+              description: method.description ?? method.id,
+            })),
+          },
+        ],
+      }),
+    );
+    if (result.status !== "resolved") return undefined;
+    const chosenLabel = result.data.answers[0]?.selected[0];
+    return authMethods.find((method) => method.name === chosenLabel)?.id;
+  }
+
+  private async handlePermission(
+    params: RequestPermissionRequest,
+  ): Promise<RequestPermissionResponse> {
+    const { options, toolCall } = params;
+    if (options.length === 0) {
+      return { outcome: { outcome: "cancelled" } };
+    }
+
+    if (this.options.permissionMode === "auto" || !this.options.interaction) {
+      const preferred =
+        options.find((opt) => opt.kind === "allow_once" || opt.kind === "allow_always") ??
+        options[0]!;
+      return { outcome: { outcome: "selected", optionId: preferred.optionId } };
+    }
+
+    const title = toolCall.title || "Tool permission";
+    const questionText = `Allow ${title}?`;
+    const result = await this.options.interaction.request<UserInputResponse>(
+      UserInputInteraction.create({
+        callId: toolCall.toolCallId,
+        questions: [
+          {
+            id: "permission",
+            header: "Permission",
+            question: questionText,
+            options: options.map((opt) => ({
+              label: opt.name,
+              description: opt.kind,
+            })),
+          },
+        ],
+      }),
+      { signal: this.activeTurn?.signal },
+    );
+
+    if (result.status !== "resolved") {
+      return { outcome: { outcome: "cancelled" } };
+    }
+    const chosenLabel = result.data.answers[0]?.selected[0];
+    const matched = options.find((opt) => opt.name === chosenLabel);
+    return matched
+      ? { outcome: { outcome: "selected", optionId: matched.optionId } }
+      : { outcome: { outcome: "cancelled" } };
+  }
+
+  private handleSessionUpdate(notification: SessionNotification): void {
+    const update = notification.update;
+    if (update.sessionUpdate === "available_commands_update") {
+      this.availableCommands = update.availableCommands;
+      return;
+    }
+    if (update.sessionUpdate === "session_info_update") {
+      if (update.title) this.options.onTitle?.(update.title);
+      return;
+    }
+    if (update.sessionUpdate === "config_option_update") {
+      this.reportCapabilities(undefined, undefined, update.configOptions);
+      return;
+    }
+    if (update.sessionUpdate === "current_mode_update") {
+      this.currentModeId = update.currentModeId;
+      return;
+    }
+    if (this.replayingLoad) return;
+
+    const turn = this.activeTurn;
+    if (!turn) return;
+
+    switch (update.sessionUpdate) {
+      case "agent_message_chunk": {
+        const text = acpContentToText(update.content);
+        if (!text) break;
+        appendTextBlock(turn.blocks, text);
+        turn.pushChunk({ type: "text_delta", delta: text });
+        break;
+      }
+      case "agent_thought_chunk": {
+        const text = acpContentToText(update.content);
+        if (!text) break;
+        appendThinkingBlock(turn.blocks, text);
+        turn.pushChunk({ type: "thinking_delta", delta: text });
+        break;
+      }
+      case "tool_call": {
+        const name = update.title || update.kind || "tool";
+        const rawInput = update.rawInput ?? (update as { args?: unknown }).args;
+        const hasInput = rawInput !== undefined;
+        const args = hasInput ? safeJson(rawInput) : "{}";
+        const outputText = formatToolContent(update.content, update.rawOutput);
+        const tracked: TrackedToolCall = {
+          id: update.toolCallId,
+          name,
+          arguments: args,
+          hasInput,
+          outputText,
+          emittedOutput: "",
+          isError: update.status === "failed",
+          completed: update.status === "completed" || update.status === "failed",
+        };
+        turn.toolCalls.set(update.toolCallId, tracked);
+        turn.toolOrder.push(update.toolCallId);
+        turn.blocks.push(ToolCallBlock.create({ id: tracked.id, name: tracked.name, arguments: tracked.arguments }));
+        turn.pushChunk({ type: "tool_call_start", id: tracked.id, name: tracked.name });
+        turn.pushChunk({ type: "tool_call_end", id: tracked.id, name: tracked.name, arguments: tracked.arguments });
+        if (outputText) {
+          this.emitToolOutput(tracked, outputText);
+        }
+        break;
+      }
+      case "tool_call_update": {
+        let tracked = turn.toolCalls.get(update.toolCallId);
+        if (!tracked) {
+          const name = update.title || update.kind || "tool";
+          tracked = {
+            id: update.toolCallId,
+            name,
+            arguments: "{}",
+            hasInput: false,
+            outputText: "",
+            emittedOutput: "",
+            isError: false,
+            completed: false,
+          };
+          turn.toolCalls.set(update.toolCallId, tracked);
+          turn.toolOrder.push(update.toolCallId);
+          turn.blocks.push(ToolCallBlock.create({ id: tracked.id, name: tracked.name, arguments: tracked.arguments }));
+          turn.pushChunk({ type: "tool_call_start", id: tracked.id, name: tracked.name });
+        }
+        let changed = false;
+        if (update.title && update.title !== tracked.name) {
+          tracked.name = update.title;
+          changed = true;
+        }
+        const rawInput = update.rawInput ?? (update as { args?: unknown }).args;
+        if (rawInput !== undefined) {
+          const nextArgs = safeJson(rawInput);
+          if (!tracked.hasInput || nextArgs !== tracked.arguments) {
+            tracked.arguments = nextArgs;
+            tracked.hasInput = true;
+            changed = true;
+          }
+        }
+        if (changed) {
+          updateToolCallBlock(turn.blocks, tracked.id, tracked.name, tracked.arguments);
+          turn.pushChunk({ type: "tool_call_end", id: tracked.id, name: tracked.name, arguments: tracked.arguments });
+        }
+        const deltaText = formatToolContent(update.content, update.rawOutput);
+        if (deltaText) {
+          this.emitToolOutput(tracked, deltaText);
+        }
+        if (update.status === "failed") tracked.isError = true;
+        if (update.status === "completed" || update.status === "failed") tracked.completed = true;
+        break;
+      }
+      case "usage_update": {
+        if (typeof update.size === "number" && update.size > 0) {
+          this.contextWindow = update.size;
+        }
+        turn.usage = {
+          inputTokens: turn.usage?.inputTokens ?? 0,
+          outputTokens: turn.usage?.outputTokens ?? 0,
+          totalTokens: update.used,
+        };
+        break;
+      }
+      case "plan": {
+        const lines = update.entries
+          .map((entry) => `- [${entry.status}] ${entry.content}`)
+          .join("\n");
+        if (lines) {
+          const text = `Plan:\n${lines}\n`;
+          appendThinkingBlock(turn.blocks, text);
+          turn.pushChunk({ type: "thinking_delta", delta: text });
+        }
+        break;
+      }
+    }
+  }
+
+  private emitToolOutput(tracked: TrackedToolCall, text: string): void {
+    tracked.outputText = text;
+    if (!this.options.toolCall) return;
+    const delta = text.startsWith(tracked.emittedOutput)
+      ? text.slice(tracked.emittedOutput.length)
+      : tracked.emittedOutput
+        ? `\n${text}`
+        : text;
+    if (delta) {
+      tracked.emittedOutput = text;
+      this.options.toolCall.hooks.streamOutput.run({ callId: tracked.id, delta }, () => {});
+    }
+  }
+}
+
+export function extractPromptBlocks(
+  messages: readonly unknown[],
+  includeHistory = false,
+): AcpContentBlock[] {
+  let lastAssistantIndex = -1;
+  for (let i = messages.length - 1; i >= 0; i--) {
+    if (messages[i] instanceof AssistantMessage) {
+      lastAssistantIndex = i;
+      break;
+    }
+  }
+
+  const userMessages: UserMessage[] = [];
+  const trailingDevelopers: DeveloperMessage[] = [];
+  for (let i = lastAssistantIndex + 1; i < messages.length; i++) {
+    const msg = messages[i];
+    if (msg instanceof UserMessage) userMessages.push(msg);
+    else if (msg instanceof DeveloperMessage) trailingDevelopers.push(msg);
+  }
+
+  const blocks: AcpContentBlock[] = [];
+  if (includeHistory && lastAssistantIndex >= 0) {
+    const historyLines: string[] = [];
+    for (let i = 0; i <= lastAssistantIndex; i++) {
+      const msg = messages[i];
+      if (msg instanceof UserMessage) {
+        const text = extractText(msg.content).trim();
+        if (text) historyLines.push(`User: ${text}`);
+      } else if (msg instanceof AssistantMessage) {
+        const text = extractText(msg.content).trim();
+        if (text) historyLines.push(`Assistant: ${text}`);
+      } else if (msg instanceof DeveloperMessage) {
+        const text = extractText(msg.content).trim();
+        if (text) historyLines.push(`Context: ${text}`);
+      }
+    }
+    if (historyLines.length > 0) {
+      blocks.push({
+        type: "text",
+        text: `<conversation_history>\n${historyLines.join("\n\n")}\n</conversation_history>`,
+      });
+    }
+  }
+
+  for (const dev of trailingDevelopers) {
+    const text = extractText(dev.content).trim();
+    if (text) {
+      blocks.push({ type: "text", text: `<instructions>\n${text}\n</instructions>` });
+    }
+  }
+
+  for (const msg of userMessages) {
+    const startLen = blocks.length;
+    for (const block of msg.content) {
+      if (block instanceof TextBlock && block.text) {
+        blocks.push({ type: "text", text: block.text });
+      } else if (block instanceof ImageBlock && block.data) {
+        blocks.push({ type: "image", data: block.data, mimeType: block.mimeType });
+      }
+    }
+    if (blocks.length === startLen) {
+      const text = extractText(msg.content);
+      if (text) blocks.push({ type: "text", text });
+    }
+  }
+  return blocks;
+}
+
+function acpContentToText(content: AcpContentBlock): string {
+  if (content.type === "text") return content.text;
+  if (content.type === "resource_link") return `[${content.name}](${content.uri})`;
+  if (content.type === "resource") {
+    return "text" in content.resource ? content.resource.text : `[resource: ${content.resource.uri}]`;
+  }
+  return "";
+}
+
+function formatToolContent(
+  content: readonly ToolCallContent[] | null | undefined,
+  rawOutput: unknown,
+): string {
+  const parts: string[] = [];
+  for (const item of content ?? []) {
+    if (item.type === "content") {
+      const text = acpContentToText(item.content);
+      if (text) parts.push(text);
+    } else if (item.type === "diff") {
+      parts.push(`Modified ${item.path}`);
+    } else if (item.type === "terminal") {
+      parts.push(`[terminal: ${item.terminalId}]`);
+    }
+  }
+  if (parts.length > 0) return parts.join("\n");
+  if (rawOutput === undefined || rawOutput === null) return "";
+  return typeof rawOutput === "string" ? rawOutput : safeJson(rawOutput);
+}
+
+function appendTextBlock(blocks: ContentBlock[], text: string): void {
+  const last = blocks[blocks.length - 1];
+  if (last instanceof TextBlock) {
+    blocks[blocks.length - 1] = TextBlock.create({ text: last.text + text });
+  } else {
+    blocks.push(TextBlock.create({ text }));
+  }
+}
+
+function appendThinkingBlock(blocks: ContentBlock[], thinking: string): void {
+  const last = blocks[blocks.length - 1];
+  if (last instanceof ThinkingBlock) {
+    blocks[blocks.length - 1] = ThinkingBlock.create({ thinking: last.thinking + thinking });
+  } else {
+    blocks.push(ThinkingBlock.create({ thinking }));
+  }
+}
+
+function updateToolCallBlock(
+  blocks: ContentBlock[],
+  id: string,
+  name: string,
+  args: string,
+): void {
+  const idx = blocks.findLastIndex(
+    (b): b is ToolCallBlock => b instanceof ToolCallBlock && b.id === id,
+  );
+  if (idx !== -1) {
+    blocks[idx] = ToolCallBlock.create({ id, name, arguments: args });
+  }
+}
+
+function mapStopReason(reason: string, aborted?: boolean): LlmStopReason {
+  if (aborted || reason === "cancelled") return "aborted";
+  if (reason === "max_tokens") return "max_tokens";
+  return "stop";
+}
+
+function safeJson(value: unknown): string {
+  try {
+    return JSON.stringify(value);
+  } catch {
+    return String(value);
+  }
+}
+
+interface RawSessionModels {
+  readonly availableModels: readonly {
+    readonly modelId: string;
+    readonly name: string;
+    readonly description?: string | null;
+  }[];
+  readonly currentModelId: string;
+}
+
+interface RawSessionModes {
+  readonly availableModes: readonly {
+    readonly id: string;
+    readonly name: string;
+    readonly description?: string | null;
+  }[];
+  readonly currentModeId: string;
+}
+
+interface RawSessionConfigOption {
+  readonly id: string;
+  readonly category?: string | null;
+  readonly type: string;
+  readonly currentValue?: string | boolean;
+  readonly options?: readonly (
+    | { readonly value: string; readonly name: string; readonly description?: string | null }
+    | { readonly options: readonly { readonly value: string; readonly name: string; readonly description?: string | null }[] }
+  )[];
+}
+
+function isAuthRequiredError(error: unknown): boolean {
+  return typeof error === "object" && error !== null && "code" in error && (error as { code?: unknown }).code === -32000;
+}
+
+function mergeUsage(
+  promptUsage:
+    | {
+        readonly inputTokens?: number | null;
+        readonly outputTokens?: number | null;
+        readonly cachedReadTokens?: number | null;
+        readonly cachedWriteTokens?: number | null;
+        readonly totalTokens?: number | null;
+      }
+    | null
+    | undefined,
+  turnUsage: LlmUsage | undefined,
+): LlmUsage | undefined {
+  if (!promptUsage && !turnUsage) return undefined;
+  const inputTokens = promptUsage?.inputTokens ?? turnUsage?.inputTokens ?? 0;
+  const outputTokens = promptUsage?.outputTokens ?? turnUsage?.outputTokens ?? 0;
+  const totalTokens = promptUsage?.totalTokens ?? turnUsage?.totalTokens ?? inputTokens + outputTokens;
+  const cacheReadTokens = promptUsage?.cachedReadTokens ?? turnUsage?.cacheReadTokens;
+  const cacheWriteTokens = promptUsage?.cachedWriteTokens ?? turnUsage?.cacheWriteTokens;
+  return {
+    inputTokens,
+    outputTokens,
+    totalTokens,
+    cacheReadTokens,
+    cacheWriteTokens,
+  };
+}
+
+function flattenSelectOptions(
+  options: RawSessionConfigOption["options"],
+): readonly { readonly value: string; readonly name: string; readonly description?: string | null }[] {
+  if (!options) return [];
+  const out: { readonly value: string; readonly name: string; readonly description?: string | null }[] = [];
+  for (const item of options) {
+    if ("value" in item) out.push(item);
+    else if ("options" in item) out.push(...item.options);
+  }
+  return out;
+}
+
+function mapSessionCapabilities(
+  models: RawSessionModels | null | undefined,
+  modes?: RawSessionModes | null,
+  configOptions?: readonly RawSessionConfigOption[] | null,
+):
+  | {
+      readonly models: readonly AcpModelInfo[];
+      readonly currentModelId?: string;
+      readonly modelConfigId?: string;
+      readonly thoughtLevels: readonly string[];
+      readonly currentThoughtLevel?: string;
+      readonly thoughtConfigId?: string;
+      readonly modes: readonly AcpModeInfo[];
+      readonly currentModeId?: string;
+      readonly modeConfigId?: string;
+    }
+  | undefined {
+  const thoughtOption = configOptions?.find(
+    (opt) => opt.type === "select" && (opt.category === "thought_level" || opt.id === "thought_level"),
+  );
+  const thoughtItems = thoughtOption ? flattenSelectOptions(thoughtOption.options) : [];
+  const thoughtLevels = thoughtItems.map((item) => item.value);
+  const currentThoughtLevel =
+    thoughtOption && typeof thoughtOption.currentValue === "string"
+      ? thoughtOption.currentValue
+      : thoughtLevels[0];
+
+  const modelOption = configOptions?.find(
+    (opt) => opt.type === "select" && (opt.category === "model" || opt.id === "model"),
+  );
+  let mappedModels: AcpModelInfo[] = [];
+  let currentModelId: string | undefined;
+  let modelConfigId: string | undefined;
+
+  if (modelOption) {
+    const items = flattenSelectOptions(modelOption.options);
+    if (items.length > 0) {
+      mappedModels = items.map((item) => ({
+        id: item.value,
+        name: item.name,
+        description: item.description ?? undefined,
+        reasoning: thoughtLevels.length > 0 ? thoughtLevels : undefined,
+        defaultReasoning: thoughtLevels.length > 0 ? currentThoughtLevel : undefined,
+      }));
+      currentModelId = typeof modelOption.currentValue === "string" ? modelOption.currentValue : items[0]!.value;
+      modelConfigId = modelOption.id;
+    }
+  } else if (models && models.availableModels.length > 0) {
+    mappedModels = models.availableModels.map((model) => ({
+      id: model.modelId,
+      name: model.name,
+      description: model.description ?? undefined,
+      reasoning: thoughtLevels.length > 0 ? thoughtLevels : undefined,
+      defaultReasoning: thoughtLevels.length > 0 ? currentThoughtLevel : undefined,
+    }));
+    currentModelId = models.currentModelId;
+  }
+
+  const modeOption = configOptions?.find(
+    (opt) => opt.type === "select" && (opt.category === "mode" || opt.id === "mode"),
+  );
+  let mappedModes: AcpModeInfo[] = [];
+  let currentModeId: string | undefined;
+  let modeConfigId: string | undefined;
+
+  if (modeOption) {
+    const items = flattenSelectOptions(modeOption.options);
+    if (items.length > 0) {
+      mappedModes = items.map((item) => ({
+        id: item.value,
+        name: item.name,
+        description: item.description ?? undefined,
+      }));
+      currentModeId = typeof modeOption.currentValue === "string" ? modeOption.currentValue : items[0]!.value;
+      modeConfigId = modeOption.id;
+    }
+  } else if (modes && modes.availableModes.length > 0) {
+    mappedModes = modes.availableModes.map((mode) => ({
+      id: mode.id,
+      name: mode.name,
+      description: mode.description ?? undefined,
+    }));
+    currentModeId = modes.currentModeId;
+  }
+
+  if (mappedModels.length === 0 && mappedModes.length === 0) return undefined;
+  return {
+    models: mappedModels,
+    currentModelId,
+    modelConfigId,
+    thoughtLevels,
+    currentThoughtLevel,
+    thoughtConfigId: thoughtOption?.id,
+    modes: mappedModes,
+    currentModeId,
+    modeConfigId,
+  };
+}
+
+export interface ProbeAcpModelsOptions {
+  readonly command: string;
+  readonly args: readonly string[];
+  readonly env?: Readonly<Record<string, string>>;
+  readonly cwd: string;
+  readonly timeoutMs?: number;
+}
+
+export async function probeAcpModels(
+  options: ProbeAcpModelsOptions,
+): Promise<AcpSessionCapabilities> {
+  const child = spawn(options.command, [...options.args], {
+    cwd: options.cwd,
+    env: { ...process.env, ...options.env },
+    stdio: ["pipe", "pipe", "pipe"],
+  });
+  const stream = ndJsonStream(
+    Writable.toWeb(child.stdin) as WritableStream<Uint8Array>,
+    Readable.toWeb(child.stdout) as ReadableStream<Uint8Array>,
+  );
+  const connection = createAcpClient({ name: "harness" }).connect(stream);
+  const timeoutMs = options.timeoutMs ?? 15_000;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  try {
+    const probe = (async () => {
+      await connection.agent.request(methods.agent.initialize, {
+        protocolVersion: PROTOCOL_VERSION,
+        clientInfo: { name: "harness", version: "1.0.0" },
+        clientCapabilities: {},
+      });
+      const created = await connection.agent.request(methods.agent.session.new, {
+        cwd: options.cwd,
+        mcpServers: [],
+      });
+      return (
+        mapSessionCapabilities(created.models, created.modes, created.configOptions) ?? {
+          models: [],
+          modes: [],
+        }
+      );
+    })();
+
+    const timeout = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error("ACP model probe timed out")), timeoutMs);
+    });
+
+    return await Promise.race([probe, timeout]);
+  } finally {
+    if (timer) clearTimeout(timer);
+    connection.close();
+    if (!child.killed) child.kill("SIGTERM");
+  }
+}

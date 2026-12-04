@@ -1,0 +1,56 @@
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { expect, it } from "vite-plus/test";
+import { createBuiltinLanguageHost } from "../helpers/builtin-languages.ts";
+
+it("extension models accept retry context containing an internal run-stop record", async () => {
+  const root = mkdtempSync(join(process.cwd(), "temp/artifacts/model-retry-"));
+  const extensions = join(root, "extensions");
+  const probe = join(extensions, "probe");
+  mkdirSync(probe, { recursive: true });
+  writeFileSync(join(probe, "package.json"), JSON.stringify({ publisher: "harness", name: "model-retry-probe", version: "1.0.0", main: "extension.cjs", activationEvents: ["onCommand:probe.register"] }));
+  writeFileSync(join(probe, "extension.cjs"), `
+const v = require('vscode');
+exports.activate = context => context.subscriptions.push(v.commands.registerCommand('probe.register', async () => {
+  context.subscriptions.push(v.lm.registerLanguageModelChatProvider('retry-fixture', {
+    provideLanguageModelChatInformation: () => [{ id:'retry-model',name:'Retry fixture',family:'local',version:'1',maxInputTokens:4096,maxOutputTokens:128,capabilities:{} }],
+    provideTokenCount: () => 1,
+    provideLanguageModelChatResponse(_model,messages,_options,progress) {
+      if(messages.length !== 1 || messages[0].role !== v.LanguageModelChatMessageRole.User) throw Error('Unexpected provider context');
+      progress.report(new v.LanguageModelTextPart(messages[0].content.map(p=>p.value).join('')));
+    }
+  }));
+  await v.lm.selectChatModels({vendor:'retry-fixture'});
+}));
+`);
+  const fixture = await createBuiltinLanguageHost(root);
+  const [llm, manager, bridge, loop] = await Promise.all([
+    fixture.modules.load<typeof import("../../packages/llm/src/index.ts")>("/packages/llm/src/index.ts"),
+    fixture.modules.load<typeof import("../../packages/model-provider/src/index.ts")>("/packages/model-provider/src/index.ts"),
+    fixture.modules.load<typeof import("../../packages/vscode-ext-host/src/main-thread/language-models.ts")>("/packages/vscode-ext-host/src/main-thread/language-models.ts"),
+    fixture.modules.load<typeof import("../../packages/agent-loop/src/index.ts")>("/packages/agent-loop/src/index.ts"),
+  ]);
+  fixture.scope.provideAll([manager.ModelProviderManager, llm.LlmService]);
+  const service = fixture.scope.get(llm.LlmService);
+  const models = fixture.scope.run(() => bridge.createMainThreadLanguageModels(service, fixture.scope.get(manager.ModelProviderManager), fixture.host));
+  const stop = fixture.host.registerMainThreadRouter((session, method, args) => models.handle(session, method, args));
+  try {
+    await fixture.host.scanExtensions(extensions);
+    await fixture.host.startSession("retry", [root]);
+    await fixture.host.executeCommand("retry", "probe.register");
+    const model = service.models.find(m => m.id === "retry-model")!;
+    const response = service.stream({ provider: model.provider, model: model.id, messages: [
+      loop.RunStopMessage.create({ stopReason: "error", message: "Local failure before retry" }),
+      llm.UserMessage.create({ content: [llm.TextBlock.create({ text: "resumed" })] }),
+    ] });
+    let text = "";
+    for await (const chunk of response) if (chunk.type === "text_delta") text += chunk.delta;
+    expect(text).toBe("resumed");
+    expect(fixture.errors).toEqual([]);
+  } finally {
+    await fixture.host.stopSession("retry");
+    await models.dispose();
+    stop();
+    await fixture.dispose("retry");
+  }
+});
