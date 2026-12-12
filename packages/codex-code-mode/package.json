@@ -1,0 +1,26 @@
+{
+  "name": "@harness/codex-code-mode",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./setups": "./src/setups.ts"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  },
+  "dependencies": {
+    "@harness/agent-loop": "workspace:*",
+    "@harness/codex-quickjs-runtime": "workspace:*",
+    "@harness/context": "workspace:*",
+    "@harness/di": "workspace:*",
+    "@harness/llm": "workspace:*",
+    "@harness/llm-tool-update": "workspace:*",
+    "@harness/model": "workspace:*",
+    "@harness/model-selection": "workspace:*",
+    "@harness/tool-call": "workspace:*",
+    "@harness/variants": "workspace:*",
+    "zod": "catalog:"
+  }
+}

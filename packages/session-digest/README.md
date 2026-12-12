@@ -1,0 +1,48 @@
+```ts
+// @harness/session-digest/types
+class SessionDigest extends ExtensibleFields {}
+class SessionOrigin extends ExtensibleVariants {}
+const SessionOriginField: FieldKey<SessionDigest, SessionOrigin>;
+const sessionWorkspaceIdField: FieldKey<SessionDigest, WorkspaceId>;
+const sessionCreatedAtField: FieldKey<SessionDigest, number>;
+const sessionUpdatedAtField: FieldKey<SessionDigest, number>;
+```
+
+```ts
+// @harness/session-digest
+interface SessionDigestStoreOptions {
+  readonly onError?: (error: unknown) => void;
+}
+
+class SessionDigestStore {
+  readonly digests: ShallowReactive<ReadonlyMap<SessionId, SessionDigest>>; // In-memory per-session digest cache, batched to SQLite
+  readonly host: SyncedRecordHost<Record<string, unknown>>;
+  constructor(options?: SessionDigestStoreOptions);
+  get(sessionId: SessionId): SessionDigest; // Get SessionDigest instance for session and enroll in reactive persistence tracking
+  delete(sessionId: SessionId): boolean; // Delete in-memory digest and SQLite record for session
+  flush(): Promise<void>; // Wait for accepted changes to flush to disk
+  initSession(id: SessionId, workspaceId: WorkspaceId): void;
+}
+
+interface SessionDigestServiceOptions {
+  readonly id: SessionId;
+}
+
+class SessionDigestService {
+  readonly id: SessionId;
+  readonly digest: SessionDigest;
+  constructor(options: SessionDigestServiceOptions);
+  get<TValue>(key: FieldKey<SessionDigest, TValue>): TValue | undefined;
+  has<TValue>(key: FieldKey<SessionDigest, TValue>): boolean;
+  set<TValue>(key: FieldKey<SessionDigest, TValue>, value: TValue): this;
+  delete<TValue>(key: FieldKey<SessionDigest, TValue>): boolean;
+}
+
+// @harness/session-digest/contract
+const SessionDigestStateSyncContract: StateSyncContract<{
+  readonly digests: StateSyncRecordEndpoint<z.ZodType<Record<string, unknown>>>;
+}>;
+const SessionDigestRpcContract: RpcContract<{
+  init: { id: SessionId; workspaceId: WorkspaceId } => void;
+}>;
+```

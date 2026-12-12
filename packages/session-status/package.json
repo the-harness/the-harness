@@ -1,0 +1,31 @@
+{
+  "name": "@harness/session-status",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./setups": "./src/setups.ts",
+    "./ui": "./src/ui.ts",
+    "./types": "./src/types.ts"
+  },
+  "dependencies": {
+    "@harness/agent-loop": "workspace:*",
+    "@harness/brand": "workspace:*",
+    "@harness/context": "workspace:*",
+    "@harness/di": "workspace:*",
+    "@harness/gateway": "workspace:*",
+    "@harness/hooks": "workspace:*",
+    "@harness/llm": "workspace:*",
+    "@harness/rpc": "workspace:*",
+    "@harness/session-digest": "workspace:*",
+    "@harness/session-manager": "workspace:*",
+    "@harness/state-sync": "workspace:*",
+    "@harness/user-interaction": "workspace:*",
+    "@harness/variants": "workspace:*",
+    "reactivity": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  }
+}

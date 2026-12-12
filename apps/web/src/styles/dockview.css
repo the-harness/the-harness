@@ -1,0 +1,205 @@
+/* UI reference skill: vscode-ui; revision: 4378eb0b965339a354d357fcb5ae33d2e10bf20e; components: EditorTabs, Toolbar. Adaptation: Dockview tab hover, contrast and bounded editor title actions use the contributed workbench theme. Copyright (c) Microsoft Corporation. Licensed under the MIT License. */
+.dockview-theme-harness {
+  --dv-background-color: var(--bg);
+  --dv-paneview-header-border-color: var(--border);
+  --dv-tabs-and-actions-container-background-color: var(--surface);
+  --dv-tabs-and-actions-container-height: 35px;
+  --dv-activegroup-visiblepanel-tab-background-color: var(--bg);
+  --dv-activegroup-hiddenpanel-tab-background-color: var(--surface);
+  --dv-inactivegroup-visiblepanel-tab-background-color: var(--bg);
+  --dv-inactivegroup-hiddenpanel-tab-background-color: var(--surface);
+  --dv-activegroup-visiblepanel-tab-color: var(--strong);
+  --dv-inactivegroup-visiblepanel-tab-color: var(--fg);
+  --dv-activegroup-hiddenpanel-tab-color: var(--muted);
+  --dv-inactivegroup-hiddenpanel-tab-color: var(--muted);
+  --dv-tab-divider-color: var(--border);
+  --dv-separator-border: var(--border);
+  --dv-group-view-background-color: var(--bg);
+  --dv-tab-font-size: 12px;
+  --dv-sash-color: transparent;
+  --dv-active-sash-color: var(--selection-border);
+  --dv-active-sash-transition-duration: 0.1s;
+  --dv-active-sash-transition-delay: 0s;
+  --dv-drag-over-background-color: #3994bc26;
+  --dv-drag-over-border-color: var(--accent);
+}
+.dockview-theme-harness .dv-split-view-container > .dv-sash-container {
+  pointer-events: none;
+}
+.dockview-theme-harness .dv-split-view-container > .dv-sash-container > .dv-sash {
+  pointer-events: auto;
+  transition: background-color var(--dv-active-sash-transition-duration) ease-out;
+}
+.dv-sash-mac .dv-split-view-container.dv-horizontal > .dv-sash-container > .dv-sash.dv-enabled {
+  cursor: col-resize;
+}
+.dv-sash-mac .dv-split-view-container.dv-vertical > .dv-sash-container > .dv-sash.dv-enabled {
+  cursor: row-resize;
+}
+.dockview-theme-harness .dv-split-view-container > .dv-sash-container > .dv-sash.dv-disabled,
+.dockview-theme-harness .dv-split-view-container > .dv-sash-container > .dv-sash.dv-disabled:hover,
+.dockview-theme-harness
+  .dv-split-view-container
+  > .dv-sash-container
+  > .dv-sash.dv-disabled:active {
+  cursor: default;
+  pointer-events: none;
+  background-color: transparent;
+}
+.dockview-theme-harness
+  .dv-split-view-container
+  > .dv-sash-container
+  > .dv-sash:not(.dv-disabled):hover {
+  background-color: transparent;
+  transition-delay: 0s;
+}
+.dockview-theme-harness
+  .dv-split-view-container
+  > .dv-sash-container
+  > .dv-sash:not(.dv-disabled).dv-sash-hover,
+.dockview-theme-harness
+  .dv-split-view-container
+  > .dv-sash-container
+  > .dv-sash:not(.dv-disabled).dv-sash-active {
+  background-color: var(--dv-active-sash-color);
+  transition-delay: 0s;
+}
+.dv-sash-dragging .dv-view,
+.dv-sash-dragging .dv-sash:not(.dv-sash-active),
+.pointer-events-disabled {
+  pointer-events: none !important;
+}
+.dv-tabs-and-actions-container {
+  border-bottom: 1px solid var(--border);
+}
+.dv-tab {
+  border-right: 1px solid var(--border);
+  padding: 0 10px !important;
+}
+.editor-part
+  .dv-split-view-container.dv-separator-border
+  > .dv-view-container
+  > .dv-view
+  + .dv-view::before {
+  background-color: var(--vscode-editorGroup-border, var(--editor-group-border));
+}
+.dockview-theme-harness .dv-tabs-and-actions-container {
+  --dv-tabs-and-actions-container-background-color: var(
+    --vscode-editorGroupHeader-tabsBackground,
+    var(--surface)
+  );
+  --dv-activegroup-visiblepanel-tab-background-color: var(--vscode-tab-activeBackground, var(--bg));
+  --dv-activegroup-hiddenpanel-tab-background-color: var(
+    --vscode-tab-inactiveBackground,
+    var(--surface)
+  );
+  --dv-inactivegroup-visiblepanel-tab-background-color: var(
+    --vscode-tab-unfocusedActiveBackground,
+    var(--tab-unfocused-active-bg)
+  );
+  --dv-inactivegroup-hiddenpanel-tab-background-color: var(
+    --vscode-tab-unfocusedInactiveBackground,
+    var(--surface)
+  );
+  --dv-activegroup-visiblepanel-tab-color: var(--vscode-tab-activeForeground, var(--fg));
+  --dv-activegroup-hiddenpanel-tab-color: var(--vscode-tab-inactiveForeground, var(--muted));
+  --dv-inactivegroup-visiblepanel-tab-color: var(
+    --vscode-tab-unfocusedActiveForeground,
+    var(--muted)
+  );
+  --dv-inactivegroup-hiddenpanel-tab-color: var(
+    --vscode-tab-unfocusedInactiveForeground,
+    var(--tab-unfocused-inactive-fg)
+  );
+  --dv-tab-divider-color: var(--vscode-tab-border, var(--border));
+  --dv-tab-font-size: 13px;
+  --tab-active-top: var(--vscode-tab-activeBorderTop, var(--tab-top-border));
+  --tab-active-bottom: var(--vscode-tab-activeBorder, var(--bg));
+  --tab-hover-background: var(--vscode-tab-hoverBackground, var(--hover));
+  --tab-hover-foreground: var(--vscode-tab-hoverForeground, var(--strong));
+  --tab-hover-border: var(--vscode-tab-hoverBorder, transparent);
+  --tab-active-hover-border: var(--vscode-tab-hoverBorder, var(--tab-active-bottom));
+  position: relative;
+  border-bottom: 0;
+
+  .dv-inactive-group > & {
+    --tab-hover-background: var(--vscode-tab-unfocusedHoverBackground, var(--hover));
+    --tab-hover-foreground: var(--vscode-tab-unfocusedHoverForeground, var(--fg));
+    --tab-hover-border: var(--vscode-tab-unfocusedHoverBorder, transparent);
+    --tab-active-hover-border: var(--vscode-tab-unfocusedHoverBorder, var(--tab-active-bottom));
+    --tab-active-top: var(
+      --vscode-tab-unfocusedActiveBorderTop,
+      color-mix(
+        in srgb,
+        var(--vscode-tab-activeBorderTop, var(--tab-top-border)) var(--tab-unfocused-border-opacity),
+        transparent
+      )
+    );
+    --tab-active-bottom: var(
+      --vscode-tab-unfocusedActiveBorder,
+      color-mix(
+        in srgb,
+        var(--vscode-tab-activeBorder, var(--bg)) var(--tab-unfocused-border-opacity),
+        transparent
+      )
+    );
+  }
+  &::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    background: var(--vscode-editorGroupHeader-tabsBorder, var(--border));
+    pointer-events: none;
+    z-index: 5;
+  }
+  .dv-tabs-container {
+    /* Let the selected tab's edges paint over Dockview's split separator and the strip divider. */
+    transform: none;
+  }
+  .dv-scrollbar-horizontal {
+    z-index: 7;
+  }
+  .dv-tab {
+    border-right-color: var(--dv-tab-divider-color);
+  }
+  .dv-tabs-container > .dv-tab.dv-inactive-tab:hover {
+    background-color: var(--tab-hover-background);
+    color: var(--tab-hover-foreground);
+  }
+  .dv-tab:hover {
+    box-shadow: inset 0 -1px var(--tab-hover-border);
+  }
+  .dv-tab.dv-active-tab {
+    outline: 1px solid var(--vscode-contrastActiveBorder, transparent);
+    outline-offset: -5px;
+  }
+  .dv-tabs-container > .dv-tab.dv-active-tab:hover .workbench-tab::after {
+    border-bottom-color: var(--tab-active-hover-border);
+  }
+  .dv-tab:is(:focus-visible, :has(:focus-visible))::after {
+    outline-color: var(--selection-border) !important;
+  }
+  .dv-tabs-container > .dv-active-tab:not(:focus-visible, :has(:focus-visible)) .workbench-tab::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-top: 1px solid var(--tab-active-top);
+    border-bottom: 1px solid var(--tab-active-bottom);
+    pointer-events: none;
+    z-index: 6;
+  }
+}
+.dockview-theme-harness .dv-right-actions-container {
+  min-width: 0;
+  max-width: 50%;
+}
+.dockview-theme-harness .dv-right-actions-container > .dv-vue-part {
+  min-width: 0;
+}
+.dv-default-tab .dv-default-tab-content {
+  padding: 0 6px 0 0;
+}
+.dv-content-container {
+  overflow: hidden;
+}

@@ -1,0 +1,43 @@
+{
+  "name": "@harness/kimi-goal",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./setups": "./src/setups.ts",
+    "./types": "./src/types.ts",
+    "./contract": "./src/contract.ts",
+    "./ui": "./src/ui/index.ts",
+    "./workbench": "./src/ui/workbench.ts"
+  },
+  "dependencies": {
+    "@harness/agent-loop": "workspace:*",
+    "@harness/agent-preset": "workspace:*",
+    "@harness/brand": "workspace:*",
+    "@harness/chat-control": "workspace:*",
+    "@harness/context": "workspace:*",
+    "@harness/di": "workspace:*",
+    "@harness/kimi-tools": "workspace:*",
+    "@harness/llm": "workspace:*",
+    "@harness/rpc": "workspace:*",
+    "@harness/slash-commands": "workspace:*",
+    "@harness/sqlite": "workspace:*",
+    "@harness/state-sync": "workspace:*",
+    "@harness/tool-call": "workspace:*",
+    "@harness/ui-chat-manager": "workspace:*",
+    "@harness/chat-composer": "workspace:*",
+    "@harness/ui-di": "workspace:*",
+    "@harness/ui-notifications": "workspace:*",
+    "@harness/ui-sessions": "workspace:*",
+    "@harness/ui-workbench": "workspace:*",
+    "reactivity": "catalog:",
+    "vue": "catalog:",
+    "zod": "catalog:",
+    "@harness/session-digest": "workspace:*",
+    "@harness/session-manager": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}

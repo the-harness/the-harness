@@ -1,0 +1,41 @@
+{
+  "name": "@harness/kimi-subagent",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./setups": "./src/setups.ts",
+    "./types": "./src/types.ts",
+    "./contract": "./src/contract.ts"
+  },
+  "dependencies": {
+    "@harness/agent-loop": "workspace:*",
+    "@harness/brand": "workspace:*",
+    "@harness/chat-control": "workspace:*",
+    "@harness/chat-transcript": "workspace:*",
+    "@harness/context": "workspace:*",
+    "@harness/context-injection": "workspace:*",
+    "@harness/cwd": "workspace:*",
+    "@harness/di": "workspace:*",
+    "@harness/hooks": "workspace:*",
+    "@harness/kimi-external-hooks": "workspace:*",
+    "@harness/kimi-plugins": "workspace:*",
+    "@harness/kimi-tools": "workspace:*",
+    "@harness/llm": "workspace:*",
+    "@harness/model": "workspace:*",
+    "@harness/model-selection": "workspace:*",
+    "@harness/rpc": "workspace:*",
+    "@harness/session-digest": "workspace:*",
+    "@harness/session-manager": "workspace:*",
+    "@harness/slash-commands": "workspace:*",
+    "@harness/state-sync": "workspace:*",
+    "@harness/subagent": "workspace:*",
+    "@harness/tool-call": "workspace:*",
+    "reactivity": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}

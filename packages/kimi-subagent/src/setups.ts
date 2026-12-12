@@ -1,0 +1,124 @@
+import { SupplementaryField } from "@harness/agent-loop";
+import { ContextInjectionService } from "@harness/context-injection";
+import { defineSetup, inject, optionalInject } from "@harness/di";
+import { KimiExternalHooksService } from "@harness/kimi-external-hooks";
+import { KimiPluginRegistry } from "@harness/kimi-plugins";
+import { MessageMeta, TextBlock, UserMessage } from "@harness/llm";
+import { RpcServerService } from "@harness/rpc";
+import { BuiltinSlashCommand, SlashCommandRegistry } from "@harness/slash-commands";
+import { StateSyncServerService } from "@harness/state-sync";
+import { ToolCallService } from "@harness/tool-call";
+import { effectScope, onScopeDispose, watchEffect, type EffectScope } from "reactivity";
+import { KimiAgentToolDefinition } from "./agentTool.ts";
+import { KimiSubagentRpcContract, KimiSubagentStateSyncContract } from "./contract.ts";
+import { buildSubagentModelsReminder } from "./prompts.ts";
+import { KimiSubagentService } from "./service.ts";
+import type { KimiSubagentServiceOptions } from "./types.ts";
+
+const MODELS_REMINDER_SECTION_ID = "kimi-subagent:models";
+
+export const useKimiSubagentTasksCommand = defineSetup(() => {
+  const slashCommands = optionalInject(SlashCommandRegistry);
+  if (!slashCommands) return;
+  const tasksCommand = Object.assign(new BuiltinSlashCommand(), {
+    name: "tasks",
+    description: "View running and background tasks",
+    execute: () =>
+      UserMessage.create({
+        content: [],
+        meta: new MessageMeta().set(SupplementaryField, true),
+      }),
+  });
+  slashCommands.hooks.collect.use((_, next) => [...next(), tasksCommand]);
+});
+
+export const useKimiSubagentStateSync = defineSetup(() => {
+  const subagents = inject(KimiSubagentService);
+  optionalInject(StateSyncServerService)?.useHandlers(KimiSubagentStateSyncContract, {
+    agents: () => subagents.agentsHost,
+    tasks: () => subagents.tasksHost,
+  });
+});
+
+export const useKimiSubagentRpc = defineSetup(() => {
+  const subagents = inject(KimiSubagentService);
+  optionalInject(RpcServerService)?.useHandlers(KimiSubagentRpcContract, {
+    loadMessages: (input) =>
+      subagents.loadMessages(input.agentId, { before: input.before, limit: input.limit }),
+    stop: (input) => subagents.stop(input.agentId, input.reason),
+    detach: (input) => subagents.detach(input),
+    stopTask: (input) => subagents.stopTask(input.taskId, input.reason),
+    sendMessage: (input) => subagents.sendMessage(input.agentId, input.text),
+  });
+});
+
+export const useKimiSubagentConfig = defineSetup((options: KimiSubagentServiceOptions = {}) => {
+  inject(KimiSubagentService).configure(options);
+});
+
+export const useKimiSubagentPluginProfiles = defineSetup(() => {
+  const registry = optionalInject(KimiPluginRegistry);
+  if (registry === undefined) return;
+  const subagents = inject(KimiSubagentService);
+  let inner: EffectScope | undefined;
+  watchEffect(() => {
+    inner?.stop();
+    inner = effectScope();
+    inner.run(() => {
+      for (const manifest of registry.plugins.value) {
+        for (const agent of manifest.agents) {
+          if (!subagents.profiles.get(agent.name)) {
+            subagents.profiles.useProfile({
+              name: agent.name,
+              description: agent.description,
+              whenToUse: agent.whenToUse,
+              tools: agent.tools,
+              disallowedTools: agent.disallowedTools,
+              roleInstructions: agent.roleInstructions,
+            });
+          }
+        }
+      }
+    });
+  });
+  onScopeDispose(() => inner?.stop());
+});
+
+export const useKimiSubagentExternalHooks = defineSetup(() => {
+  const externalHooks = optionalInject(KimiExternalHooksService);
+  if (externalHooks === undefined) return;
+  inject(KimiSubagentService).hooks.onStart.use(async (subCtx, next) => {
+    await externalHooks.trigger("SubagentStart", {
+      cwd: subCtx.cwd,
+      matcherValue: subCtx.profile.name,
+      inputData: { agentName: subCtx.profile.name },
+    });
+    await next(subCtx);
+  });
+});
+
+export const useKimiSubagentModelsReminder = defineSetup(() => {
+  const subagents = optionalInject(KimiSubagentService);
+  const injection = optionalInject(ContextInjectionService);
+  const toolCall = optionalInject(ToolCallService);
+  if (!subagents || !injection || !toolCall) return;
+
+  injection.useSource(MODELS_REMINDER_SECTION_ID, () => {
+    if (!subagents.exposesModelChoice) return undefined;
+    const hasDelegationTool = toolCall.tools.some(
+      (t) => t.name === "Agent" || t.name === "AgentSwarm" || t.name === "TowerSpawn",
+    );
+    if (!hasDelegationTool) return undefined;
+    const text = buildSubagentModelsReminder(subagents.secondaryModels);
+    return UserMessage.create({
+      content: [TextBlock.create({ text })],
+      meta: new MessageMeta().set(SupplementaryField, true),
+    });
+  });
+});
+
+export const useAgentTool = defineSetup(() => {
+  const subagents = inject(KimiSubagentService);
+  const toolCall = inject(ToolCallService);
+  toolCall.useTool(new KimiAgentToolDefinition(subagents, toolCall));
+});

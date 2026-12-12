@@ -1,0 +1,23 @@
+{
+  "name": "@harness/ui-session-launcher",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@harness/di": "workspace:*",
+    "@harness/session-manager": "workspace:*",
+    "@harness/ui-chat-manager": "workspace:*",
+    "@harness/chat-composer": "workspace:*",
+    "@harness/ui-sessions": "workspace:*",
+    "@harness/ui-settings": "workspace:*",
+    "@harness/ui-workbench": "workspace:*",
+    "@harness/ui-workspace": "workspace:*",
+    "@harness/workspace-catalog": "workspace:*",
+    "vue": "catalog:"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "@harness/ui-composer-history",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@harness/di": "workspace:*",
+    "@harness/llm": "workspace:*",
+    "@harness/chat-transcript": "workspace:*",
+    "@harness/chat-composer": "workspace:*",
+    "@harness/chat-queue": "workspace:*",
+    "vue": "catalog:"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  }
+}

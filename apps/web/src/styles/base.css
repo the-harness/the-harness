@@ -1,0 +1,154 @@
+/* UI reference skill: vscode-ui; revision: 4378eb0b965339a354d357fcb5ae33d2e10bf20e; components: Theme, Checkbox, ScrollableElement. Adaptation: native controls use workbench theme colors and preserve outside checkbox keyboard focus. */
+/* Copyright (c) Microsoft Corporation. All rights reserved. Licensed under the MIT License. */
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+#app {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+body {
+  font:
+    13px/1.5 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  color: var(--fg);
+  background: var(--bg);
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+button,
+a,
+input,
+textarea,
+select,
+summary {
+  -webkit-tap-highlight-color: transparent;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+summary:focus-visible {
+  outline: 1px solid var(--selection-border);
+  outline-offset: -1px;
+}
+input,
+textarea {
+  min-width: 0;
+  background: var(--input);
+  color: var(--input-fg, var(--fg));
+  border: 1px solid var(--control-border);
+  border-radius: 3px;
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--input-placeholder, var(--subtle));
+}
+input[type="checkbox"] {
+  accent-color: var(--button);
+  width: 14px;
+  height: 14px;
+}
+input[type="checkbox"]:focus-visible {
+  outline-offset: 2px;
+}
+::selection {
+  background: var(--text-selection, Highlight);
+}
+select {
+  background: var(--dropdown, var(--input));
+  color: var(--dropdown-fg, var(--fg));
+  border: 1px solid var(--dropdown-border, var(--control-border));
+  border-radius: 3px;
+  padding: 6px 9px;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+strong {
+  font-weight: 550;
+}
+kbd {
+  font:
+    11px/1.4 -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  color: var(--muted);
+  white-space: nowrap;
+}
+code,
+pre {
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+}
+::-webkit-scrollbar-thumb:active {
+  background: var(--scrollbar-thumb-active);
+}
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+[class*="i-codicon-"] {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (forced-colors: active) {
+  ::-webkit-scrollbar-thumb {
+    background: ButtonText;
+  }
+
+  ::-webkit-scrollbar-thumb:hover,
+  ::-webkit-scrollbar-thumb:active {
+    background: Highlight;
+  }
+
+  [class*="i-codicon-"] {
+    color: inherit !important;
+    forced-color-adjust: preserve-parent-color;
+  }
+}

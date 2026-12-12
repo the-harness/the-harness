@@ -1,0 +1,24 @@
+import { defineSetup, inject, optionalInject } from "@harness/di";
+import { RpcServerService } from "@harness/rpc";
+import { SessionStorageHost } from "@harness/session-storage";
+import { SessionManager } from "@harness/session-manager";
+import { ComposerDraftRpcContract } from "./contract.ts";
+import { composerDraftSchema } from "./index.ts";
+
+const COMPOSER_DRAFT_KEY = "core:ui-chat:draft";
+
+export const useChatComposerDraftRpcHandlers = defineSetup(() => {
+  const draft = optionalInject(SessionStorageHost)?.use(COMPOSER_DRAFT_KEY, composerDraftSchema);
+  inject(SessionManager).hooks.setup.use(({ id }, next) => {
+    inject(RpcServerService).useHandlers(ComposerDraftRpcContract, {
+      get: async () => (await draft?.get(id)) ?? [],
+      set(input) {
+        const { blocks } = ComposerDraftRpcContract.endpoints.set.input.parse(input);
+        if (!draft) return;
+        if (blocks.length === 0) draft.delete(id);
+        else draft.set(id, blocks);
+      },
+    });
+    next();
+  });
+});

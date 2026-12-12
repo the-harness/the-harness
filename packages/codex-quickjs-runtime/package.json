@@ -1,0 +1,17 @@
+{
+  "name": "@harness/codex-quickjs-runtime",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  },
+  "dependencies": {
+    "@harness/di": "workspace:*",
+    "quickjs-emscripten": "^0.32.0",
+    "reactivity": "catalog:"
+  }
+}

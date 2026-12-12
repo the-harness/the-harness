@@ -1,0 +1,14 @@
+import { UiCommandsService } from "@harness/ui-commands";
+import { UiScmService } from "@harness/ui-scm";
+import { UiWorkbenchService } from "@harness/ui-workbench";
+import { appScope } from "./app-scope.ts";
+
+export function installScm() {
+  const scope = appScope();
+  scope.get(UiScmService).registerProviderSource(() => [{
+    handle: "audit", label: "Audit Repository", inputValue: "Draft", groups: new Map(),
+    acceptInputCommand: { command: "audit.submit" },
+  }]);
+  scope.run(() => scope.get(UiCommandsService).useCommand("audit.submit", () => {}));
+  scope.get(UiWorkbenchService).open("changes");
+}

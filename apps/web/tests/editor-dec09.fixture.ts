@@ -1,0 +1,115 @@
+import * as monaco from "monaco-editor";
+import { createApp, effectScope, h } from "vue";
+import { Scope } from "@harness/di";
+import { RpcClientService } from "@harness/rpc";
+import { StateSyncClientService } from "@harness/state-sync";
+import { StreamClientService } from "@harness/stream";
+import { TransportClient } from "@harness/transport";
+import { WebTransportClient, WebTransportConnection } from "@harness/transport-web/client";
+import { provideScope } from "@harness/ui-di";
+import { UiNotificationService } from "@harness/ui-notifications";
+import { UiSessionsService } from "@harness/ui-sessions";
+import { UiStorageService } from "@harness/ui-storage";
+import { PanelHost, UiTabsService, UiWorkbenchService } from "@harness/ui-workbench";
+import { UiWorkspaceService } from "@harness/ui-workspace";
+import { DockviewVue, themeDark, type DockviewReadyEvent, type IDockviewPanelProps } from "dockview-vue";
+import { Config, UiConfigService } from "@harness/ui-config";
+import { EditorOptionsField, UiEditorService, FileEditorTabDescriptor, DiffEditorTabDescriptor, FileEditorView, DiffEditorView, openFileEditorTab, openDiffEditorTab } from "@harness/ui-editor";
+import { UiBreakpointsService } from "@harness/ui-breakpoints";
+import "dockview-vue/dist/styles/dockview.css";
+import "../src/style.css";
+
+const scope = Scope.createRoot();
+scope.provideAll([
+  WebTransportConnection, [TransportClient, WebTransportClient], RpcClientService,
+  StateSyncClientService, StreamClientService, UiConfigService, UiNotificationService,
+  UiSessionsService, UiStorageService, UiTabsService, UiWorkbenchService,
+  UiWorkspaceService, UiEditorService, UiBreakpointsService,
+]);
+scope.setup(() => {
+  const tabs = scope.get(UiTabsService);
+  tabs.useRenderer({ descriptor: FileEditorTabDescriptor, component: FileEditorView });
+  tabs.useRenderer({ descriptor: DiffEditorTabDescriptor, component: DiffEditorView });
+});
+const mounted = Promise.withResolvers<void>();
+createApp({
+  setup() {
+    provideScope(scope);
+    return () => h(DockviewVue, {
+      theme: themeDark, style: { height: "100%" },
+      onReady: ({ api }: DockviewReadyEvent) => {
+        scope.get(UiWorkbenchService).attach(api);
+        mounted.resolve();
+      },
+    }, { "panel-extension": (params: IDockviewPanelProps) => h(PanelHost, { params }) });
+  },
+}).mount("#app");
+
+const disk = new Map<string, string>();
+export async function open(root: string, kind = "file", content = "Current content\n  second line\n") {
+  await scope.ready();
+  await mounted.promise;
+  disk.set("before.txt", "First line\nPrevious line\nThird line\n");
+  disk.set("after.txt", content);
+  const source = scope.get(UiWorkspaceService).getRoot(root);
+  source.readFile = async (relativePath) => ({
+    path: `${root}/${relativePath}`, content: disk.get(relativePath)!, encoding: "utf-8",
+    mtimeMs: 1, size: disk.get(relativePath)!.length,
+    binary: false, tooLarge: false,
+  });
+  source.writeFile = async (relativePath, content) => {
+    disk.set(relativePath, content);
+    return { mtimeMs: 2, size: content.length };
+  };
+  if (kind === "diff") await openDiffEditorTab(scope.get(UiTabsService), scope.get(UiEditorService), {
+    original: { root, relativePath: "before.txt" }, modified: { root, relativePath: "after.txt" }, preview: false,
+  });
+  else await openFileEditorTab(scope.get(UiTabsService), scope.get(UiEditorService), { root, relativePath: "after.txt", preview: false });
+}
+
+export async function ready() { await monaco.editor.getDiffEditors()[0]?.waitForDiff(); }
+const layer = new Config();
+let configured = false;
+export function configure(options: Record<string, unknown>) {
+  if (!configured) {
+    effectScope().run(() => scope.get(UiConfigService).useLayer(layer));
+    configured = true;
+  }
+  layer.set(EditorOptionsField, options);
+}
+
+function view(side = "modified") {
+  const diff = monaco.editor.getDiffEditors()[0];
+  return diff ? side === "original" ? diff.getOriginalEditor() : diff.getModifiedEditor()
+    : monaco.editor.getEditors().find(editor => editor.getModel()?.uri.path.endsWith("/after.txt"))!;
+}
+
+export function editorState(name: string, side = "modified") {
+  const editor = view(side);
+  return editor.getOption(monaco.editor.EditorOption[name as keyof typeof monaco.editor.EditorOption] as monaco.editor.EditorOption);
+}
+
+export function state(root: string) {
+  return { content: scope.get(UiEditorService).getDocument(`${root}/after.txt`)!.content };
+}
+
+export function suggest() {
+  monaco.languages.registerCompletionItemProvider("plaintext", {
+    provideCompletionItems(model, position) {
+      const word = model.getWordUntilPosition(position);
+      return {
+        suggestions: [{
+          label: "CurrentCompletion",
+          insertText: "CurrentCompletion",
+          kind: monaco.languages.CompletionItemKind.Text,
+          range: new monaco.Range(position.lineNumber, word.startColumn, position.lineNumber, word.endColumn),
+        }],
+      };
+    },
+  });
+}
+
+export function position(line: number, column: number, side = "modified") {
+  view(side).setPosition({ lineNumber: line, column });
+  view(side).focus();
+}

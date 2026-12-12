@@ -1,0 +1,40 @@
+{
+  "name": "@harness/chat-transcript",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./types": "./src/types.ts",
+    "./contract": "./src/contract.ts",
+    "./setups": "./src/setups.ts",
+    "./ui": "./src/ui.ts"
+  },
+  "dependencies": {
+    "@harness/agent-loop": "workspace:*",
+    "@harness/brand": "workspace:*",
+    "@harness/chat-control": "workspace:*",
+    "@harness/context": "workspace:*",
+    "@harness/di": "workspace:*",
+    "@harness/image-storage": "workspace:*",
+    "@harness/llm": "workspace:*",
+    "@harness/llm-retry": "workspace:*",
+    "@harness/rpc": "workspace:*",
+    "@harness/session-manager": "workspace:*",
+    "@harness/state-sync": "workspace:*",
+    "@harness/stream": "workspace:*",
+    "@harness/tool-call": "workspace:*",
+    "@harness/ui-components-base": "workspace:*",
+    "@harness/ui-components-tools": "workspace:*",
+    "@harness/ui-di": "workspace:*",
+    "@harness/ui-markdown": "workspace:*",
+    "@harness/ui-notifications": "workspace:*",
+    "@harness/ui-workbench": "workspace:*",
+    "@harness/variants": "workspace:*",
+    "vue": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "name": "@harness/acp-cli",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Harness Agent Client Protocol (ACP) stdio server",
+  "license": "GPL-3.0-or-later",
+  "bin": {
+    "harness-acp": "./dist/cli.js"
+  },
+  "type": "module",
+  "scripts": {
+    "build": "vp build",
+    "start": "node src/cli.ts"
+  },
+  "dependencies": {
+    "@agentclientprotocol/sdk": "catalog:",
+    "node-pty": "catalog:"
+  },
+  "devDependencies": {
+    "@harness/acp-server": "workspace:*",
+    "@harness/agent-preset": "workspace:*",
+    "@harness/codex-coding-agent": "workspace:*",
+    "@harness/pi-ai": "workspace:*",
+    "@harness/deepseek": "workspace:*",
+    "@harness/di": "workspace:*",
+    "@harness/image-processor": "workspace:*",
+    "@harness/image-storage": "workspace:*",
+    "@harness/kimi-coding-agent": "workspace:*",
+    "@harness/kimi-goal": "workspace:*",
+    "@harness/kimi-subagent": "workspace:*",
+    "@harness/kimi-swarm": "workspace:*",
+    "@harness/kimi-tower": "workspace:*",
+    "@harness/linked-tree": "workspace:*",
+    "@harness/llm": "workspace:*",
+    "@harness/web-search": "workspace:*",
+    "@harness/mcp": "workspace:*",
+    "@harness/model-favorites": "workspace:*",
+    "@harness/model-provider": "workspace:*",
+    "@harness/provider-manager": "workspace:*",
+    "@harness/pi-coding-agent": "workspace:*",
+    "@harness/rpc": "workspace:*",
+    "@harness/secret-storage": "workspace:*",
+    "@harness/session-storage": "workspace:*",
+    "@harness/session-digest": "workspace:*",
+    "@harness/session-manager": "workspace:*",
+    "@harness/session-status": "workspace:*",
+    "@harness/session-title": "workspace:*",
+    "@harness/sqlite": "workspace:*",
+    "@harness/state-sync": "workspace:*",
+    "@harness/stream": "workspace:*",
+    "@harness/subagent": "workspace:*",
+    "@harness/terminal": "workspace:*",
+    "@harness/transport": "workspace:*",
+    "@harness/user-interaction": "workspace:*",
+    "@harness/workspace-catalog": "workspace:*",
+    "@types/node": "catalog:",
+    "reactivity": "catalog:",
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
+  },
+  "engines": {
+    "node": "26.x"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "@harness/acp-runtime",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@agentclientprotocol/sdk": "catalog:",
+    "@harness/acp-terminals": "workspace:*",
+    "@harness/agent-loop": "workspace:*",
+    "@harness/agent-preset": "workspace:*",
+    "@harness/context": "workspace:*",
+    "@harness/cwd": "workspace:*",
+    "@harness/di": "workspace:*",
+    "@harness/llm": "workspace:*",
+    "@harness/model": "workspace:*",
+    "@harness/session-manager": "workspace:*",
+    "@harness/slash-commands": "workspace:*",
+    "@harness/tool-call": "workspace:*",
+    "@harness/user-interaction": "workspace:*",
+    "@harness/session-storage": "workspace:*",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}

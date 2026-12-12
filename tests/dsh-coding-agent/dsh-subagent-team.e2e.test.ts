@@ -1,0 +1,449 @@
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vite-plus/test";
+import { createHarnessModules, type HarnessModules } from "../helpers/harness-modules.ts";
+
+let harness: HarnessModules;
+let m: Record<string, any>;
+const tempDirs: string[] = [];
+
+function makeTempDir(): string {
+  const dir = mkdtempSync(join(tmpdir(), "harness-dsh-team-e2e-"));
+  tempDirs.push(dir);
+  return dir;
+}
+
+beforeAll(async () => {
+  harness = await createHarnessModules();
+  const entries = await Promise.all(
+    Object.entries({
+      di: "/packages/di/src/index.ts",
+      llm: "/packages/llm/src/index.ts",
+      webSearch: "/packages/web-search/src/index.ts",
+      providers: "/packages/model-provider/src/index.ts",
+      mock: "/packages/mock-llm/src/index.ts",
+      presets: "/packages/agent-preset/src/index.ts",
+      sessions: "/packages/session-manager/src/index.ts",
+      workspaces: "/packages/workspace-catalog/src/index.ts",
+      images: "/packages/image-storage/src/index.ts",
+      sqlite: "/packages/sqlite/src/index.ts",
+      linkedTree: "/packages/linked-tree/src/index.ts",
+      agentLoop: "/packages/agent-loop/src/index.ts",
+      agentLoopSetups: "/packages/agent-loop/src/setups.ts",
+      agentsMd: "/packages/agents-md/src/index.ts",
+      chat: "/packages/chat-control/src/index.ts",
+      chatSetups: "/packages/chat-control/src/setups.ts",
+      chatTypes: "/packages/session-digest/src/types.ts",
+      chatControl: "/packages/chat-control/src/index.ts",
+      chatControlSetups: "/packages/chat-control/src/setups.ts",
+      chatTranscript: "/packages/chat-transcript/src/index.ts",
+      chatTranscriptSetups: "/packages/chat-transcript/src/setups.ts",
+      context: "/packages/context/src/index.ts",
+      contextInjection: "/packages/context-injection/src/index.ts",
+      contextInjectionSetups: "/packages/context-injection/src/setups.ts",
+      contextSize: "/packages/context-size/src/index.ts",
+      cwd: "/packages/cwd/src/index.ts",
+      llmRetrySetups: "/packages/llm-retry/src/setups.ts",
+      mcp: "/packages/mcp/src/index.ts",
+      modelSelection: "/packages/model-selection/src/index.ts",
+      piCompaction: "/packages/pi-compaction/src/index.ts",
+      digest: "/packages/session-digest/src/index.ts",
+      skills: "/packages/skills/src/index.ts",
+      status: "/packages/session-status/src/index.ts",
+      statusSetups: "/packages/session-status/src/setups.ts",
+      subagent: "/packages/subagent/src/index.ts",
+      subagentSetups: "/packages/subagent/src/setups.ts",
+      toolCall: "/packages/tool-call/src/index.ts",
+      interaction: "/packages/user-interaction/src/index.ts",
+      slash: "/packages/slash-commands/src/index.ts",
+      dsh: "/packages/dsh-coding-agent/src/index.ts",
+      dshSetups: "/packages/dsh-coding-agent/src/setups.ts",
+      dshTeam: "/packages/dsh-team/src/index.ts",
+      dshSubagent: "/packages/dsh-subagent/src/index.ts",
+    }).map(async ([k, p]) => [k, await harness.load(p)] as const),
+  );
+  m = Object.fromEntries(entries);
+});
+
+afterAll(async () => {
+  await harness.close();
+});
+
+afterEach(() => {
+  while (tempDirs.length > 0) {
+    rmSync(tempDirs.pop()!, { recursive: true, force: true });
+  }
+});
+
+async function createDshSession(workspaceDir: string) {
+  const { di, llm, providers, mock, presets, sessions, workspaces, images, sqlite, chat, subagent, interaction, dsh } = m;
+  const root = di.Scope.createRoot();
+  root.provideAll([
+    di.createDescriptor(sqlite.SqliteService, { path: ":memory:" }),
+    m.providers.ModelProviderManager,
+    m.webSearch.WebSearchService,
+    providers.ModelProviderManager,
+    presets.AgentPresetRegistry,
+    sessions.SessionManager,
+    workspaces.WorkspaceCatalog,
+    images.ImageStorageService,
+    m.linkedTree.LinkedTree,
+    m.mcp.McpService,
+    m.digest.SessionDigestStore,
+    m.status.SessionStatusHostService,
+    interaction.InteractionHostService,
+  ]);
+  const ws = {
+    id: "ws-team",
+    name: "dsh-team-test",
+    folders: [workspaceDir],
+    instructions: "",
+  };
+  root.get(workspaces.WorkspaceCatalog).host.items.push(ws);
+  root.setup(() => {
+    root.get(sessions.SessionManager).hooks.setup.use(({ id }: { id: string }, next: () => void) => {
+      const digestStore = di.optionalInject(m.digest.SessionDigestStore);
+      const wsCatalog = di.inject(workspaces.WorkspaceCatalog);
+      const cwd = wsCatalog
+        .resolve(digestStore?.digests.get(id)?.get(m.chatTypes.sessionWorkspaceIdField))
+        ?.folders[0]?.trim();
+      di.useServices([
+        di.createDescriptor(m.cwd.CwdService, cwd || undefined),
+        di.createDescriptor(m.digest.SessionDigestService, { id }),
+        m.modelSelection.ModelSelectionService,
+        m.skills.SkillsService,
+        m.slash.SlashCommandRegistry,
+        m.toolCall.ToolCallService,
+        m.chatControl.ChatControlService,
+        m.chatTranscript.ChatTranscriptService,
+        m.status.SessionStatusService,
+        interaction.SessionInteractionService,
+      ]);
+      next();
+    });
+    m.chatSetups.useChatSessionPresetPrepareSetup();
+    root.get(sessions.SessionManager).hooks.setup.use(({ id }: { id: string }, next: () => void) => {
+      di.useServices([chat.ChatControlService]);
+      di.useSetup(() => {
+        const sessionInfo = di.trackSetupDependency(() => di.inject(sessions.SessionManager).sessions.get(id));
+        if (!sessionInfo || sessionInfo.draft) return;
+        di.useServices([
+          m.context.Context,
+          m.contextSize.ContextSizeService,
+          m.piCompaction.PiCompactionService,
+          m.agentsMd.AgentsMdService,
+          m.agentLoop.AgentLoop,
+          m.contextInjection.ContextInjectionService,
+        ]);
+        m.agentLoopSetups.useAgentLoop();
+        m.llmRetrySetups.useAgentLoopRetryOutputHook();
+        m.chatControlSetups.useChatControlRetryErrorHook();
+        m.chatControlSetups.useChatControlBatchHook();
+        m.chatControlSetups.useChatControlStreamChunkHook();
+        m.chatControlSetups.useChatControlOutputHook();
+        m.chatControlSetups.useChatControlErrorHook();
+        m.chatControlSetups.useChatControlRunWatch();
+        m.chatTranscriptSetups.useChatTranscriptPendingWatch();
+        m.chatTranscriptSetups.useChatTranscriptRunWatch();
+        m.chatTranscriptSetups.useChatTranscriptRunEndHook();
+        m.chatTranscriptSetups.useChatTranscriptRetryErrorHook();
+        m.chatTranscriptSetups.useChatTranscriptToolOutputHook();
+        m.chatTranscriptSetups.useChatTranscriptBatchHook();
+        m.chatTranscriptSetups.useChatTranscriptStreamChunkHook();
+        m.chatTranscriptSetups.useChatTranscriptOutputHook();
+        m.statusSetups.useSessionStatusHook();
+        m.contextInjectionSetups.useContextInjectionSeedHook();
+        m.contextInjectionSetups.useContextInjectionUpdateHook();
+      });
+      next();
+    });
+    m.chatSetups.useChatSessionWorkspaceInstructionsSource();
+    m.chatSetups.useChatSessionAgentSetup();
+    m.chatSetups.useChatSessionPresetSetup();
+    m.subagentSetups.useSubagentSetupHook();
+    m.dshSetups.useDshCodingAgentPreset();
+  });
+
+  const providerScope = root.get(providers.ModelProviderManager).createProviderScope("mock");
+  providerScope.provide(
+    m.providers.ModelProvider,
+    di.createDescriptor(mock.ScriptedMockLlmProvider, {
+      providerId: "mock",
+      models: [{ id: "mock-model", name: "Mock", provider: "mock", contextWindow: 128000, maxTokens: 4096 }],
+    }),
+  );
+  const mockLlm = providerScope.get(m.providers.ModelProvider);
+  const createdId = await root.get(sessions.SessionManager).create({
+    id: "main",
+    workspaceId: ws.id,
+    modelId: "mock:mock-model",
+    presetId: "dsh",
+  });
+  const scope = root.get(sessions.SessionManager).sessions.get(createdId)?.scope;
+  const chatSession = scope.get(chat.ChatControlService);
+  return { root, scope, chatSession, mockLlm };
+}
+
+async function runUserTurn(targetScope: any, text: string) {
+  const { llm, chatTranscript, context } = m;
+  targetScope.get(context.Context).pending.push(
+    llm.UserMessage.create({ content: [llm.TextBlock.create({ text })] }),
+  );
+  for await (const event of targetScope.get(chatTranscript.ChatTranscriptService).subscribe()) {
+    if (event.type === "run_end") break;
+  }
+}
+
+async function executeTool(scope: any, name: string, args: Record<string, unknown>) {
+  const [result] = await scope.get(m.toolCall.ToolCallService).execute([
+    m.llm.ToolCallBlock.create({ id: crypto.randomUUID(), name, arguments: JSON.stringify(args) }),
+  ]);
+  expect(result.isError).toBe(false);
+  return m.llm.extractText(result.content);
+}
+
+async function finishRun(targetScope: any) {
+  for await (const event of targetScope.get(m.chatTranscript.ChatTranscriptService).subscribe()) {
+    if (event.type === "run_end") break;
+    expect(event.type).not.toBe("error");
+  }
+}
+
+describe("dsh subagent and agent team e2e", () => {
+  it("spawns subagent, delivers settlement notice, and supports list_agents / send_message", async () => {
+    const { root, scope, chatSession, mockLlm } = await createDshSession(makeTempDir());
+    try {
+      mockLlm.enqueue("worker finished inspection", "parent received result");
+      await executeTool(scope, "subagent", {
+        description: "Inspect repository", name: "worker", prompt: "Check files and report",
+      });
+      const worker = scope.get(m.subagent.SubagentService).get("worker");
+      const workerScope = root.get(m.sessions.SessionManager).sessions.get(worker.id)?.scope;
+      await finishRun(workerScope);
+
+      const childUserTexts = mockLlm.requests[0].request.messages
+        .filter((msg: any) => msg instanceof m.llm.UserMessage)
+        .map((msg: any) => m.llm.extractText(msg.content)).join("\n");
+      expect(childUserTexts).toContain('Your name is "worker".');
+      expect(childUserTexts).toContain("You are a delegated subagent:");
+      expect(childUserTexts).toContain("Your final answer is delivered automatically");
+      await finishRun(scope);
+      const parentInputs = (request: number) => mockLlm.requests[request].request.messages
+        .filter((msg: any) => msg instanceof m.llm.UserMessage)
+        .map((msg: any) => m.llm.extractText(msg.content)).join("\n");
+      expect(parentInputs(1)).toContain("Background subagent worker finished");
+      expect(parentInputs(1)).toContain("worker finished inspection");
+
+      mockLlm.enqueue("worker received follow-up", "parent received follow-up result");
+      await executeTool(scope, "send_message", { agent: "worker", message: "Check again" });
+      await finishRun(workerScope);
+      await finishRun(scope);
+      expect(parentInputs(3)).toContain("worker received follow-up");
+
+      const restored = await createDshSession(makeTempDir());
+      try {
+        const summary = root.get(m.sessions.SessionManager).sessions.get(worker.id)!;
+        await restored.root.get(m.sessions.SessionManager).create({ id: "restored-worker", parentId: summary.parentId });
+        expect(await executeTool(restored.scope, "list_agents", {})).toContain("worker [inactive] — Inspect repository");
+      } finally {
+        restored.root.dispose();
+      }
+    } finally {
+      root.dispose();
+    }
+  });
+
+  it("includes a child's closing reply when more tools ran after messaging its parent", async () => {
+    const { root, scope, chatSession, mockLlm } = await createDshSession(makeTempDir());
+    const gate = new m.mock.MockGate();
+    try {
+      const agents = scope.get(m.subagent.SubagentService);
+      const worker = await agents.create({ name: "worker" });
+      mockLlm.enqueue(async (ctx: any) => {
+        await gate.wait(ctx.signal);
+        return "parent done";
+      });
+      void (async () => {
+        for await (const _ of chatSession.stream({
+          message: m.llm.UserMessage.create({ content: [m.llm.TextBlock.create({ text: "Wait" })] }),
+        })) {
+          // drain stream
+        }
+      })();
+      await gate.arrived;
+
+      const update = { toolCalls: [{ name: "send_message", arguments: { agent: "lead", message: "Progress" } }] };
+      mockLlm.enqueue(update, "duplicate closing reply");
+      await agents.send(worker, "Send the update");
+      mockLlm.enqueue(update, { toolCalls: [{ name: "list_agents", arguments: {} }] }, "new finding");
+      await agents.send(worker, "Send the update and inspect the roster");
+
+      const { Context } = await harness.load<typeof import("../../packages/context/src/index.ts")>(
+        "/packages/context/src/index.ts",
+      );
+      const workerContext = scope.get(m.sessions.SessionManager).sessions.get(worker.id)?.scope.get(Context);
+      mockLlm.enqueue(update, () => {
+        workerContext.pending.push(m.llm.UserMessage.create({
+          content: [m.llm.TextBlock.create({ text: "One more question" })],
+        }));
+        return "interim reply";
+      }, "answer to the new question");
+      await agents.send(worker, "Send an update");
+
+      const notices = scope.get(Context).pending.filter((msg: any) => msg instanceof m.llm.UserMessage)
+        .map((msg: any) => m.llm.extractText(msg.content));
+      expect(notices.some((s: string) => s.includes("its closing message is omitted"))).toBe(true);
+      expect(notices.some((s: string) => s.includes("Its closing message:\n\nnew finding"))).toBe(true);
+      expect(notices.some((s: string) => s.includes("Its closing message:\n\nanswer to the new question"))).toBe(true);
+      expect(notices.join("\n")).not.toContain("duplicate closing reply");
+    } finally {
+      scope.get(m.chatControl.ChatControlService).abort();
+      gate.release();
+      await finishRun(scope);
+      root.dispose();
+    }
+  });
+
+  it("waits for queued and newly started children and releases waiters with their session", async () => {
+    const { root, scope, chatSession, mockLlm } = await createDshSession(makeTempDir());
+    const agents = scope.get(m.subagent.SubagentService);
+    const manager = root.get(m.sessions.SessionManager);
+    const tree = scope.get(m.dshSubagent.DshSubagentService);
+    const gatedReply = () => {
+      const gate = new m.mock.MockGate();
+      mockLlm.enqueue(async ({ signal }: { signal: AbortSignal }) => {
+        await gate.wait(signal);
+        return "done";
+      });
+      return gate;
+    };
+    const parentGate = gatedReply();
+    const parentRun = runUserTurn(scope, "Wait for the workers");
+    try {
+      await parentGate.arrived;
+      await tree.waitForTreeWork();
+      const worker = await agents.create({ name: "worker" });
+      const workerScope = manager.sessions.get(worker.id)?.scope;
+      const workerChatControl = workerScope.get(m.chatControl.ChatControlService);
+      const firstGate = gatedReply();
+      const firstRun = runUserTurn(workerScope, "First");
+      await firstGate.arrived;
+      let treeIdle = false;
+      void tree.waitForTreeWork().then(() => { treeIdle = true; });
+
+      const workerTree = manager.sessions.get(worker.id)?.scope.get(m.dshSubagent.DshSubagentService);
+      let workerWaitEnded = false;
+      void workerTree.waitForTreeWork().then(() => { workerWaitEnded = true; });
+      const nextGate = gatedReply();
+      let pushedNext = false;
+      workerChatControl.hooks.runEnd.use((_, next) => {
+        next();
+        if (pushedNext) return;
+        pushedNext = true;
+        manager.sessions.get(worker.id)?.scope.get(Context).pending.push(m.llm.UserMessage.create({
+          content: [m.llm.TextBlock.create({ text: "Next" })],
+        }));
+      });
+      firstGate.release();
+      await firstRun;
+      await nextGate.arrived;
+      expect(treeIdle).toBe(false);
+
+      const late = await agents.create({ name: "late" });
+      const lateScope = manager.sessions.get(late.id)?.scope;
+      const lateGate = gatedReply();
+      const lateRun = runUserTurn(lateScope, "Work in parallel");
+      await lateGate.arrived;
+      nextGate.release();
+      await finishRun(workerScope);
+      expect(treeIdle).toBe(false);
+      expect(workerWaitEnded).toBe(false);
+
+      root.get(m.sessions.SessionManager).remove(worker.id);
+      await Promise.resolve();
+      expect(workerWaitEnded).toBe(true);
+      expect(treeIdle).toBe(false);
+      root.get(m.sessions.SessionManager).remove(late.id);
+      await lateRun;
+      expect(treeIdle).toBe(true);
+    } finally {
+      scope.get(m.chatControl.ChatControlService).abort();
+      parentGate.release();
+      await parentRun;
+      root.dispose();
+    }
+  });
+
+  it("enables agent team via /team, manages CAS shared tasks, and retires on /team off", async () => {
+    const dir = makeTempDir();
+    const { root, scope, chatSession, mockLlm } = await createDshSession(dir);
+    try {
+      const slash = scope.get(m.slash.SlashCommandRegistry);
+      const teamCmd = slash.commands.value.find((c: any) => c.name === "team");
+      expect(teamCmd).toBeDefined();
+
+      // Enable team mode
+      teamCmd.execute("on");
+      await new Promise((r) => setTimeout(r, 20));
+
+      const toolCall = scope.get(m.toolCall.ToolCallService);
+      expect(toolCall.tools.map((t: any) => t.name)).toContain("team_task_create");
+
+      mockLlm.enqueue(async (ctx: any) => {
+        ctx.toolCall(
+          "team_task_create",
+          {
+            subject: "Edit src",
+            description: "Update index.ts",
+            write_scopes: ["src"],
+          },
+          { id: "t1" },
+        );
+      });
+      mockLlm.enqueue(async (ctx: any) => {
+        ctx.toolCall(
+          "team_task_update",
+          {
+            task_id: "1",
+            expected_revision: 1,
+            action: "claim",
+          },
+          { id: "t2" },
+        );
+      });
+      mockLlm.enqueue(async (ctx: any) => {
+        ctx.toolCall(
+          "team_task_update",
+          {
+            task_id: "1",
+            expected_revision: 2,
+            action: "complete",
+          },
+          { id: "t3" },
+        );
+      });
+      mockLlm.enqueue(async (ctx: any) => {
+        ctx.text("team task completed");
+      });
+
+      await runUserTurn(scope, "create and finish team task");
+
+      const firstTeamReq = mockLlm.requests[0].request;
+      expect(firstTeamReq.systemPrompt).toContain("Agent Teams is available in this session.");
+
+      const lastReq = mockLlm.requests.at(-1).request;
+      const results = lastReq.messages
+        .filter((msg: any) => msg instanceof m.llm.ToolResultMessage)
+        .map((msg: any) => m.llm.extractText(msg.content));
+      expect(results.some((r: string) => r.includes('"status":"completed"') && r.includes('"revision":3'))).toBe(true);
+
+      // Disable team mode and verify retirement
+      teamCmd.execute("off");
+      await new Promise((r) => setTimeout(r, 20));
+      expect(toolCall.tools.map((t: any) => t.name)).not.toContain("team_task_create");
+    } finally {
+      await root.dispose();
+    }
+  });
+});

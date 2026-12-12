@@ -1,0 +1,40 @@
+{
+  "name": "@harness/pi-ai",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./contract": "./src/contract.ts",
+    "./llm": "./src/llm.ts",
+    "./setups": "./src/setups.ts",
+    "./workbench": "./src/ui/workbench.ts"
+  },
+  "dependencies": {
+    "@earendil-works/pi-ai": "1.6.1",
+    "@harness/auth": "workspace:*",
+    "@harness/brand": "workspace:*",
+    "@harness/di": "workspace:*",
+    "@harness/gemini-model-catalog": "workspace:*",
+    "@harness/llm": "workspace:*",
+    "@harness/llm-retry": "workspace:*",
+    "@harness/llm-tool-update": "workspace:*",
+    "@harness/model": "workspace:*",
+    "@harness/model-catalog": "workspace:*",
+    "@harness/model-favorites": "workspace:*",
+    "@harness/model-provider": "workspace:*",
+    "@harness/model-selection": "workspace:*",
+    "@harness/openai-model-catalog": "workspace:*",
+    "@harness/provider-manager": "workspace:*",
+    "@harness/rpc": "workspace:*",
+    "@harness/state-sync": "workspace:*",
+    "@harness/ui-components-base": "workspace:*",
+    "@harness/ui-di": "workspace:*",
+    "@harness/ui-notifications": "workspace:*",
+    "reactivity": "catalog:",
+    "vue": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  }
+}

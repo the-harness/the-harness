@@ -1,0 +1,287 @@
+/*
+ * UI reference skill: vscode-ui
+ * Reference revision: 4378eb0b965339a354d357fcb5ae33d2e10bf20e
+ * Reference components: InputBox, Button
+ * Adaptation: Branded sign-in layout with Classic control metrics and native form semantics.
+ * Copyright (c) Microsoft Corporation. All rights reserved. Licensed under the MIT License.
+ */
+
+.harness-login-document {
+  margin: 0;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .harness-login-document {
+    color-scheme: light;
+    --bg: #ffffff;
+    --fg: #202020;
+    --strong: #202020;
+    --input: #ffffff;
+    --control-border: #d8d8d8;
+    --button: #0069cc;
+    --button-hover: #0063c1;
+    --selection-border: #0069cc;
+    --error-bg: #fdeded;
+    --error-border: #ad0707;
+    --error-fg: #202020;
+  }
+}
+
+:root[data-theme="light"] .harness-login-document {
+  color-scheme: light;
+  --bg: #ffffff;
+  --fg: #202020;
+  --strong: #202020;
+  --input: #ffffff;
+  --control-border: #d8d8d8;
+  --button: #0069cc;
+  --button-hover: #0063c1;
+  --selection-border: #0069cc;
+  --error-bg: #fdeded;
+  --error-border: #ad0707;
+  --error-fg: #202020;
+}
+
+.harness-login,
+.harness-login * {
+  box-sizing: border-box;
+}
+
+.harness-login {
+  display: flex;
+  width: 100%;
+  height: 100dvh;
+  padding: 40px;
+  overflow: auto;
+  background: var(--bg, #121314);
+  color: var(--fg, #bfbfbf);
+  font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.harness-login-layout {
+  display: grid;
+  grid-template-columns: 144px minmax(0, 320px);
+  align-items: center;
+  gap: 64px;
+  flex: none;
+  width: 528px;
+  max-width: 100%;
+  margin: auto;
+}
+
+.harness-login-brand-mark {
+  display: block;
+  width: 144px;
+  height: auto;
+  color: var(--fg, #bfbfbf);
+}
+
+.harness-login-form {
+  min-width: 0;
+  margin: 0;
+}
+
+.harness-login-title {
+  margin: 0;
+  color: var(--strong, #ededed);
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 28px;
+}
+
+.harness-login-field {
+  margin-top: 24px;
+}
+
+.harness-login-label {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.harness-login-input {
+  appearance: none;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 4px 6px;
+  border: 1px solid var(--control-border, #333536);
+  border-radius: 4px;
+  background: var(--input, #191a1b);
+  color: inherit;
+  font: inherit;
+  text-overflow: ellipsis;
+}
+
+.harness-login-input:focus {
+  outline: 1px solid var(--selection-border, #3994bc);
+  outline-offset: -1px;
+}
+
+.harness-login-input[aria-invalid="true"] {
+  border-color: var(--error-border, #be1100);
+}
+
+.harness-login-input[aria-invalid="true"]:focus {
+  outline-offset: 1px;
+}
+
+.harness-login-error {
+  margin: -1px 0 0;
+  padding: 0.4em;
+  border: 1px solid var(--error-border, #be1100);
+  background: var(--error-bg, #3a1d1d);
+  color: var(--error-fg, #bfbfbf);
+  font-size: 12px;
+  line-height: 17px;
+  overflow-wrap: anywhere;
+}
+
+.harness-login-error:empty {
+  display: none;
+}
+
+.harness-login-retry {
+  display: block;
+  margin: 12px 0 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.harness-login-retry:focus-visible {
+  outline: 1px solid var(--selection-border, #3994bc);
+  outline-offset: 2px;
+}
+
+.harness-login-submit {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin: 16px 0 0;
+  padding: 4px 8px;
+  border: 1px solid var(--button, #297aa0);
+  border-radius: 4px;
+  background: var(--button, #297aa0);
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  line-height: 16px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.harness-login-submit:hover:not(:disabled),
+.harness-login-submit:focus:not(:disabled) {
+  background: var(--button-hover, #2b7da3);
+}
+
+.harness-login-submit:focus {
+  outline: 1px solid var(--selection-border, #3994bc);
+  outline-offset: 2px;
+}
+
+.harness-login-submit:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+@media (max-width: 640px) {
+  .harness-login {
+    padding: 32px;
+  }
+
+  .harness-login-layout {
+    grid-template-columns: minmax(0, 1fr);
+    width: 320px;
+    gap: 24px;
+  }
+
+  .harness-login-brand {
+    justify-self: center;
+  }
+
+  .harness-login-brand-mark {
+    width: 56px;
+  }
+
+  .harness-login-title {
+    text-align: center;
+  }
+
+  .harness-login-field {
+    margin-top: 16px;
+  }
+}
+
+.harness-boot-shell {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg, #121314);
+}
+
+.harness-boot-bar {
+  height: 35px;
+  background: var(--surface, #191a1b);
+  border-bottom: 1px solid var(--border, #2a2b2c);
+  flex-shrink: 0;
+}
+
+.harness-boot-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.harness-boot-act {
+  width: 48px;
+  background: var(--surface, #191a1b);
+  border-right: 1px solid var(--border, #2a2b2c);
+  flex-shrink: 0;
+}
+
+.harness-boot-left {
+  width: 250px;
+  background: var(--surface, #191a1b);
+  border-right: 1px solid var(--border, #2a2b2c);
+  flex-shrink: 0;
+}
+
+.harness-boot-main {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  background: var(--bg, #121314);
+  color: var(--muted, #9a9a9a);
+  font: 13px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.harness-boot-right {
+  width: 290px;
+  background: var(--bg, #121314);
+  border-left: 1px solid var(--border, #2a2b2c);
+  flex-shrink: 0;
+}
+
+.harness-boot-status {
+  height: 22px;
+  background: var(--surface, #191a1b);
+  box-shadow: inset 0 1px var(--border, #2a2b2c);
+  flex-shrink: 0;
+}
+
+@media (max-width: 900px) {
+  .harness-boot-act,
+  .harness-boot-left,
+  .harness-boot-right {
+    display: none;
+  }
+}

@@ -1,0 +1,107 @@
+<script setup lang="ts">
+import { computed, nextTick, ref, watch, type Component } from "vue";
+import { IconButton } from "@harness/ui-components-base";
+import ToolDisclosure from "./ToolDisclosure.vue";
+
+const props = withDefaults(
+  defineProps<{
+    label?: string;
+    command?: string;
+    output?: string;
+    duration?: string;
+    status?: "running" | "ok" | "error";
+    codeBlock?: Component<{ code: string; lang?: string; framed?: boolean }>;
+  }>(),
+  {
+    label: "Bash",
+    status: "ok",
+  },
+);
+
+const emit = defineEmits<{
+  copy: [text?: string];
+}>();
+
+const outputEl = ref<HTMLPreElement>();
+const followOutput = ref(true);
+const frozenOutput = ref<string>();
+
+const displayedOutput = computed(() =>
+  followOutput.value || props.status !== "running"
+    ? props.output
+    : (frozenOutput.value ?? props.output),
+);
+
+function isAtBottom(el: HTMLElement): boolean {
+  return el.scrollHeight - el.scrollTop - el.clientHeight <= 8;
+}
+
+function onOutputScroll() {
+  const el = outputEl.value;
+  if (!el) return;
+  if (isAtBottom(el)) {
+    followOutput.value = true;
+    frozenOutput.value = undefined;
+  } else if (followOutput.value) {
+    followOutput.value = false;
+    if (props.status === "running") {
+      frozenOutput.value = props.output;
+    }
+  }
+}
+
+watch(
+  () => [props.output, props.status, outputEl.value] as const,
+  async () => {
+    if (!followOutput.value) return;
+    await nextTick();
+    if (outputEl.value && followOutput.value) {
+      outputEl.value.scrollTop = outputEl.value.scrollHeight;
+    }
+  },
+  { flush: "post" },
+);
+</script>
+
+<template>
+  <ToolDisclosure
+    icon="i-codicon-terminal"
+    :name="label"
+    :status="status"
+    :expandable="Boolean(command) || output !== undefined"
+  >
+    <code v-if="command" class="tl-mono">{{ command }}</code>
+    <template #trailing>
+      <slot name="trailing" />
+      <span v-if="duration" class="tl-chip">{{ duration }}</span>
+    </template>
+    <template #body>
+      <div class="tool-panel">
+        <div v-if="command" class="tool-panel-head">
+          <component :is="codeBlock" v-if="codeBlock" :code="command" lang="bash" :framed="false" />
+          <code v-else class="tl-mono tool-command">{{ command }}</code>
+          <span class="spacer" />
+          <IconButton
+            icon="i-codicon-copy"
+            label="Copy command"
+            @click.stop="emit('copy', command)"
+          />
+        </div>
+        <pre
+          v-if="displayedOutput !== undefined"
+          ref="outputEl"
+          class="tool-output"
+          @scroll.passive="onOutputScroll"
+        >{{ displayedOutput || (status === "running" ? "Waiting for output…" : "No output") }}</pre>
+      </div>
+    </template>
+  </ToolDisclosure>
+</template>
+
+<style scoped>
+.tool-command {
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+</style>

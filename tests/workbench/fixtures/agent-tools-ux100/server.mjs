@@ -1,0 +1,12 @@
+import { createRequire } from 'node:module';
+import { createServer } from 'vite-plus';
+import vue from '@vitejs/plugin-vue';
+import { resolve } from 'node:path';
+const root = process.cwd();
+const require = createRequire(resolve(root, 'apps/web/package.json'));
+const { default: UnoCSS } = await import(require.resolve('unocss/vite'));
+const mock = resolve(root, 'tests/workbench/fixtures/agent-tools-ux100/mock.ts');
+const mocked = new Set(['@harness/ui-di', '@harness/ui-notifications', '@harness/ui-workbench', '@harness/chat-transcript/ui', '@harness/llm', '@harness/ui-markdown']);
+const server = await createServer({ root, plugins: [{ name: 'toolcards-ux100-mocks', enforce: 'pre', resolveId(id, importer) { if ((importer?.includes('packages/kimi-swarm/src/ui/') || importer?.includes('packages/kimi-tower/src/ui/')) && (mocked.has(id) || id.includes('/service.ts') || id.includes('/tabs/'))) return mock; } }, vue(), UnoCSS({ configFile: resolve(root, 'apps/web/uno.config.ts'), inspector: false })], server: { host: '127.0.0.1', port: 5385, strictPort: true }, optimizeDeps: { noDiscovery: true }, appType: 'spa' });
+server.middlewares.use((req, res, next) => { if (!req.url.includes('token=agent-tools-ux100') && !req.headers.referer?.includes('token=agent-tools-ux100')) { res.statusCode = 403; res.end('Token required'); return; } next(); });
+await server.listen();

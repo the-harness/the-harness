@@ -1,0 +1,19 @@
+{
+  "name": "@harness/dsh-tool",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@harness/di": "workspace:*",
+    "@harness/dsh-spill": "workspace:*",
+    "@harness/llm": "workspace:*",
+    "@harness/tool-call": "workspace:*",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}

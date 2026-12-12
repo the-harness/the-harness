@@ -1,0 +1,30 @@
+{
+  "name": "@harness/workspace-fs",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./contract": "./src/contract.ts",
+    "./rpc": "./src/rpc.ts",
+    "./node-id": "./src/node-id.ts",
+    "./setups": "./src/setups.ts",
+    "./ui": "./src/root.ts",
+    "./file-picker": "./src/file-picker.ts",
+    "./file-picker-contract": "./src/file-picker-contract.ts"
+  },
+  "dependencies": {
+    "@harness/di": "workspace:*",
+    "@harness/rpc": "workspace:*",
+    "@harness/session-digest": "workspace:*",
+    "@harness/state-sync": "workspace:*",
+    "@harness/stream": "workspace:*",
+    "@harness/workspace-catalog": "workspace:*",
+    "chokidar": "^5.0.0",
+    "vue": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}
