@@ -1,0 +1,19 @@
+{
+  "name": "@harness/vscode-languages-compat",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@harness/di": "workspace:*",
+    "@harness/vscode-contributions": "workspace:*",
+    "@harness/vscode-types": "workspace:*",
+    "@harness/vscode-workspace-compat": "workspace:*",
+    "monaco-editor": "catalog:",
+    "vue": "catalog:"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  }
+}

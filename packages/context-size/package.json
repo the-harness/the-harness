@@ -1,0 +1,25 @@
+{
+  "name": "@harness/context-size",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./setups": "./src/setups.ts"
+  },
+  "dependencies": {
+    "@harness/agent-loop": "workspace:*",
+    "@harness/brand": "workspace:*",
+    "@harness/di": "workspace:*",
+    "@harness/llm": "workspace:*",
+    "@harness/llm-tool-update": "workspace:*",
+    "@harness/model": "workspace:*",
+    "@harness/model-selection": "workspace:*",
+    "@harness/token-estimator": "workspace:*",
+    "@harness/tool-call": "workspace:*",
+    "reactivity": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "@harness/vscode-commands-compat",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@harness/di": "workspace:*",
+    "@harness/ui-commands": "workspace:*",
+    "@harness/vscode-types": "workspace:*",
+    "vue": "catalog:"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  }
+}

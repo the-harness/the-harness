@@ -1,0 +1,28 @@
+{
+  "name": "@harness/ui-sidechat-fill",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./workbench": "./src/workbench.ts"
+  },
+  "dependencies": {
+    "@harness/chat-composer": "workspace:*",
+    "@harness/chat-transcript": "workspace:*",
+    "@harness/di": "workspace:*",
+    "@harness/llm": "workspace:*",
+    "@harness/session-digest": "workspace:*",
+    "@harness/session-manager": "workspace:*",
+    "@harness/sidechat": "workspace:*",
+    "@harness/ui-chat-manager": "workspace:*",
+    "@harness/ui-chat-workbench": "workspace:*",
+    "@harness/ui-components-base": "workspace:*",
+    "@harness/ui-di": "workspace:*",
+    "@harness/ui-session-launcher": "workspace:*",
+    "@harness/ui-tabs": "workspace:*",
+    "vue": "catalog:"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  }
+}

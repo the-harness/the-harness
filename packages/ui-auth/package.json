@@ -1,0 +1,16 @@
+{
+  "name": "@harness/ui-auth",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./login.html": "./src/login.html",
+    "./login.css": "./src/login.css"
+  },
+  "dependencies": {
+    "vue": "catalog:"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  }
+}

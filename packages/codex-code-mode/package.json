@@ -1,0 +1,43 @@
+{
+  "name": "@harness/codex-code-mode",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./setups": "./src/setups.ts",
+    "./ui": "./src/ui/index.ts",
+    "./workbench": "./src/ui/workbench.ts",
+    "./executor": "./src/executor/index.ts"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  },
+  "dependencies": {
+    "@harness/agent-loop": "workspace:*",
+    "@harness/brand": "workspace:*",
+    "@harness/chat-transcript": "workspace:*",
+    "@harness/codex-quickjs-runtime": "workspace:*",
+    "@harness/codex-tools": "workspace:*",
+    "@harness/context": "workspace:*",
+    "@harness/di": "workspace:*",
+    "@harness/llm": "workspace:*",
+    "@harness/llm-tool-update": "workspace:*",
+    "@harness/rpc": "workspace:*",
+    "@harness/session-executor": "workspace:*",
+    "@harness/session-manager": "workspace:*",
+    "@harness/stream": "workspace:*",
+    "@harness/tool-call": "workspace:*",
+    "@harness/transport": "workspace:*",
+    "@harness/ui-chat-manager": "workspace:*",
+    "@harness/ui-components-base": "workspace:*",
+    "@harness/ui-components-tools": "workspace:*",
+    "@harness/ui-di": "workspace:*",
+    "@harness/ui-markdown": "workspace:*",
+    "@harness/ui-notifications": "workspace:*",
+    "@harness/variants": "workspace:*",
+    "reactivity": "catalog:",
+    "vue": "catalog:",
+    "zod": "catalog:"
+  }
+}

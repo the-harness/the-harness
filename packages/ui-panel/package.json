@@ -1,0 +1,20 @@
+{
+  "name": "@harness/ui-panel",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@harness/di": "workspace:*",
+    "@harness/hooks": "workspace:*",
+    "@harness/ui-components-view": "workspace:*",
+    "@harness/ui-di": "workspace:*",
+    "@harness/ui-storage": "workspace:*",
+    "vue": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  }
+}

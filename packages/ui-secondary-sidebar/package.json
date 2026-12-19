@@ -1,0 +1,20 @@
+{
+  "name": "@harness/ui-secondary-sidebar",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@harness/di": "workspace:*",
+    "@harness/ui-components-view": "workspace:*",
+    "@harness/ui-di": "workspace:*",
+    "@harness/ui-sidebar": "workspace:*",
+    "@harness/ui-storage": "workspace:*",
+    "vue": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  }
+}

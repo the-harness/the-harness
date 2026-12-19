@@ -1,0 +1,20 @@
+{
+  "name": "@harness/executor-ssh",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@harness/bundler": "workspace:*",
+    "@harness/di": "workspace:*",
+    "@harness/executor-manager": "workspace:*",
+    "@harness/executor-stdio": "workspace:*",
+    "@harness/harness-ssh": "workspace:*",
+    "@harness/transport-ssh": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  }
+}

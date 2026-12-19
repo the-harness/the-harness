@@ -1,0 +1,52 @@
+{
+  "name": "@harness/ui-chat-workbench",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./workbench": "./src/workbench.ts"
+  },
+  "dependencies": {
+    "@harness/brand": "workspace:*",
+    "@harness/chat-composer": "workspace:*",
+    "@harness/chat-control": "workspace:*",
+    "@harness/chat-queue": "workspace:*",
+    "@harness/chat-transcript": "workspace:*",
+    "@harness/di": "workspace:*",
+    "@harness/gateway": "workspace:*",
+    "@harness/llm": "workspace:*",
+    "@harness/model-selection": "workspace:*",
+    "@harness/scratch-workspace": "workspace:*",
+    "@harness/session-archive": "workspace:*",
+    "@harness/session-digest": "workspace:*",
+    "@harness/session-manager": "workspace:*",
+    "@harness/session-status": "workspace:*",
+    "@harness/session-title": "workspace:*",
+    "@harness/skills": "workspace:*",
+    "@harness/slash-commands": "workspace:*",
+    "@harness/tool-call": "workspace:*",
+    "@harness/ui-chat": "workspace:*",
+    "@harness/ui-chat-manager": "workspace:*",
+    "@harness/ui-commands": "workspace:*",
+    "@harness/ui-components-base": "workspace:*",
+    "@harness/ui-components-view": "workspace:*",
+    "@harness/ui-composer-history": "workspace:*",
+    "@harness/ui-di": "workspace:*",
+    "@harness/ui-keybindings": "workspace:*",
+    "@harness/ui-notifications": "workspace:*",
+    "@harness/ui-primary-sidebar": "workspace:*",
+    "@harness/ui-secondary-sidebar": "workspace:*",
+    "@harness/ui-session-launcher": "workspace:*",
+    "@harness/ui-settings": "workspace:*",
+    "@harness/ui-status-bar": "workspace:*",
+    "@harness/ui-tabs": "workspace:*",
+    "@harness/ui-workspace": "workspace:*",
+    "@harness/variants": "workspace:*",
+    "@harness/workspace-catalog": "workspace:*",
+    "reka-ui": "catalog:",
+    "vue": "catalog:"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  }
+}
