@@ -1,0 +1,28 @@
+{
+  "name": "@harness/slash-commands",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./contract": "./src/contract.ts",
+    "./setups": "./src/setups.ts",
+    "./ui": "./src/ui/index.ts"
+  },
+  "dependencies": {
+    "@harness/access": "workspace:*",
+    "@harness/di": "workspace:*",
+    "@harness/hooks": "workspace:*",
+    "@harness/llm": "workspace:*",
+    "@harness/rpc": "workspace:*",
+    "@harness/session-manager": "workspace:*",
+    "@harness/state-sync": "workspace:*",
+    "@harness/variants": "workspace:*",
+    "reactivity": "catalog:",
+    "vue": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@harness/tsconfig": "workspace:*",
+    "typescript": "catalog:"
+  }
+}

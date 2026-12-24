@@ -1,0 +1,7 @@
+{
+  "extends": "@harness/tsconfig/browser.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "bundler"
+  }
+}

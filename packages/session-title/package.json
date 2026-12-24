@@ -1,0 +1,32 @@
+{
+  "name": "@harness/session-title",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./types": "./src/types.ts",
+    "./contract": "./src/contract.ts",
+    "./setups": "./src/setups.ts",
+    "./ui": "./src/ui.ts"
+  },
+  "dependencies": {
+    "@harness/access": "workspace:*",
+    "@harness/agent-loop": "workspace:*",
+    "@harness/brand": "workspace:*",
+    "@harness/di": "workspace:*",
+    "@harness/llm": "workspace:*",
+    "@harness/model": "workspace:*",
+    "@harness/model-provider": "workspace:*",
+    "@harness/model-selection": "workspace:*",
+    "@harness/rpc": "workspace:*",
+    "@harness/session-digest": "workspace:*",
+    "@harness/session-manager": "workspace:*",
+    "@harness/variants": "workspace:*",
+    "reactivity": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@harness/tsconfig": "workspace:*",
+    "typescript": "catalog:"
+  }
+}

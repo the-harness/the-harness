@@ -1,0 +1,46 @@
+{
+  "name": "@harness/sidechat",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./setups": "./src/setups.ts",
+    "./contract": "./src/contract.ts",
+    "./types": "./src/types.ts",
+    "./ui": "./src/ui/index.ts",
+    "./workbench": "./src/ui/workbench.ts"
+  },
+  "dependencies": {
+    "@harness/access": "workspace:*",
+    "@harness/agent-loop": "workspace:*",
+    "@harness/brand": "workspace:*",
+    "@harness/chat-composer": "workspace:*",
+    "@harness/chat-control": "workspace:*",
+    "@harness/chat-transcript": "workspace:*",
+    "@harness/context": "workspace:*",
+    "@harness/di": "workspace:*",
+    "@harness/llm": "workspace:*",
+    "@harness/rpc": "workspace:*",
+    "@harness/session-digest": "workspace:*",
+    "@harness/session-fork": "workspace:*",
+    "@harness/session-manager": "workspace:*",
+    "@harness/session-title": "workspace:*",
+    "@harness/slash-commands": "workspace:*",
+    "@harness/ui-chat": "workspace:*",
+    "@harness/ui-chat-manager": "workspace:*",
+    "@harness/ui-chat-workbench": "workspace:*",
+    "@harness/ui-components-base": "workspace:*",
+    "@harness/ui-di": "workspace:*",
+    "@harness/ui-menu": "workspace:*",
+    "@harness/ui-notifications": "workspace:*",
+    "@harness/ui-tabs": "workspace:*",
+    "@harness/variants": "workspace:*",
+    "@harness/workspace-catalog": "workspace:*",
+    "vue": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@harness/tsconfig": "workspace:*",
+    "typescript": "catalog:"
+  }
+}

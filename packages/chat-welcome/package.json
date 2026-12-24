@@ -1,0 +1,17 @@
+{
+  "name": "@harness/chat-welcome",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@harness/session-manager": "workspace:*",
+    "@harness/ui-di": "workspace:*",
+    "vue": "catalog:"
+  },
+  "devDependencies": {
+    "@harness/tsconfig": "workspace:*",
+    "typescript": "catalog:"
+  }
+}

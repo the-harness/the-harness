@@ -1,0 +1,11 @@
+{
+  "name": "@harness/tsconfig",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./base.json": "./base.json",
+    "./node.json": "./node.json",
+    "./browser.json": "./browser.json",
+    "./vue.json": "./vue.json"
+  }
+}

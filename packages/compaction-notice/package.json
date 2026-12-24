@@ -1,0 +1,38 @@
+{
+  "name": "@harness/compaction-notice",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./contract": "./src/contract.ts",
+    "./setups": "./src/setups.ts",
+    "./ui": "./src/ui/index.ts",
+    "./workbench": "./src/ui/workbench.ts"
+  },
+  "dependencies": {
+    "@harness/access": "workspace:*",
+    "@harness/agent-loop": "workspace:*",
+    "@harness/chat-transcript": "workspace:*",
+    "@harness/context": "workspace:*",
+    "@harness/context-size": "workspace:*",
+    "@harness/context-usage": "workspace:*",
+    "@harness/di": "workspace:*",
+    "@harness/llm": "workspace:*",
+    "@harness/session-manager": "workspace:*",
+    "@harness/state-sync": "workspace:*",
+    "@harness/ui-chat-manager": "workspace:*",
+    "@harness/ui-components-base": "workspace:*",
+    "@harness/ui-components-tools": "workspace:*",
+    "@harness/ui-di": "workspace:*",
+    "@harness/ui-markdown": "workspace:*",
+    "@harness/ui-notifications": "workspace:*",
+    "@harness/variants": "workspace:*",
+    "reactivity": "catalog:",
+    "vue": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@harness/tsconfig": "workspace:*",
+    "typescript": "catalog:"
+  }
+}

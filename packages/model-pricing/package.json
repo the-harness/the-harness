@@ -1,0 +1,22 @@
+{
+  "name": "@harness/model-pricing",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./token-rate": "./src/token-rate.ts",
+    "./setups": "./src/setups.ts"
+  },
+  "dependencies": {
+    "@harness/di": "workspace:*",
+    "@harness/llm": "workspace:*",
+    "@harness/model": "workspace:*",
+    "@harness/model-catalog": "workspace:*",
+    "reactivity": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@harness/tsconfig": "workspace:*",
+    "typescript": "catalog:"
+  }
+}

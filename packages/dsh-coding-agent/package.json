@@ -1,0 +1,35 @@
+{
+  "name": "@harness/dsh-coding-agent",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@harness/agent-preset": "workspace:*",
+    "@harness/brand": "workspace:*",
+    "@harness/compaction-notice": "workspace:*",
+    "@harness/context-injection": "workspace:*",
+    "@harness/context-size": "workspace:*",
+    "@harness/di": "workspace:*",
+    "@harness/dsh-compaction": "workspace:*",
+    "@harness/dsh-file-observation": "workspace:*",
+    "@harness/dsh-goal": "workspace:*",
+    "@harness/dsh-jobs": "workspace:*",
+    "@harness/dsh-plan": "workspace:*",
+    "@harness/dsh-prompt": "workspace:*",
+    "@harness/dsh-subagent": "workspace:*",
+    "@harness/dsh-team": "workspace:*",
+    "@harness/dsh-todo": "workspace:*",
+    "@harness/dsh-tools": "workspace:*",
+    "@harness/jobs": "workspace:*",
+    "@harness/mcp": "workspace:*",
+    "@harness/tool-call": "workspace:*",
+    "@harness/variants": "workspace:*"
+  },
+  "devDependencies": {
+    "@harness/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}

@@ -1,0 +1,99 @@
+export const NotebookCellKind = { Markup: 1, Code: 2 } as const;
+export type NotebookCellKind = (typeof NotebookCellKind)[keyof typeof NotebookCellKind];
+
+export class NotebookRange {
+  readonly start: number;
+  readonly end: number;
+  constructor(start: number, end: number) {
+    if (!Number.isInteger(start) || !Number.isInteger(end) || start < 0 || end < 0)
+      throw new Error("Invalid notebook range");
+    this.start = Math.min(start, end);
+    this.end = Math.max(start, end);
+  }
+  get isEmpty(): boolean {
+    return this.start === this.end;
+  }
+  with(change: { start?: number; end?: number }): NotebookRange {
+    const start = change.start ?? this.start,
+      end = change.end ?? this.end;
+    return start === this.start && end === this.end ? this : new NotebookRange(start, end);
+  }
+}
+
+export class NotebookCellOutputItem {
+  data: Uint8Array;
+  mime: string;
+  constructor(data: Uint8Array, mime: string) {
+    if (!(data instanceof Uint8Array) || typeof mime !== "string")
+      throw new TypeError("Invalid notebook output item");
+    this.data = data;
+    this.mime = mime;
+  }
+  static text(value: string, mime = "text/plain"): NotebookCellOutputItem {
+    return new NotebookCellOutputItem(new TextEncoder().encode(value), mime);
+  }
+  static json(value: unknown, mime = "application/json"): NotebookCellOutputItem {
+    return this.text(JSON.stringify(value), mime);
+  }
+  static stdout(value: string): NotebookCellOutputItem {
+    return this.text(value, "application/vnd.code.notebook.stdout");
+  }
+  static stderr(value: string): NotebookCellOutputItem {
+    return this.text(value, "application/vnd.code.notebook.stderr");
+  }
+  static error(value: Error): NotebookCellOutputItem {
+    return this.json(
+      { name: value.name, message: value.message, stack: value.stack },
+      "application/vnd.code.notebook.error",
+    );
+  }
+}
+
+export class NotebookCellOutput {
+  constructor(public items: NotebookCellOutputItem[], public metadata?: Record<string, unknown>) {
+  }
+}
+
+export class NotebookCellData {
+  metadata?: Record<string, unknown>;
+  outputs?: NotebookCellOutput[];
+  executionSummary?: {
+    executionOrder?: number;
+    success?: boolean;
+    timing?: { startTime: number; endTime: number };
+  };
+  constructor(public kind: NotebookCellKind, public value: string, public languageId: string) {
+  }
+}
+
+export class NotebookData {
+  metadata?: Record<string, unknown>;
+  constructor(public cells: NotebookCellData[]) {
+  }
+}
+
+export class NotebookEdit {
+  newCellMetadata?: Record<string, unknown>;
+  newNotebookMetadata?: Record<string, unknown>;
+  constructor(public range: NotebookRange, public newCells: NotebookCellData[]) {
+  }
+  static replaceCells(range: NotebookRange, newCells: NotebookCellData[]): NotebookEdit {
+    return new NotebookEdit(range, newCells);
+  }
+  static insertCells(index: number, newCells: NotebookCellData[]): NotebookEdit {
+    return new NotebookEdit(new NotebookRange(index, index), newCells);
+  }
+  static deleteCells(range: NotebookRange): NotebookEdit {
+    return new NotebookEdit(range, []);
+  }
+  static updateCellMetadata(index: number, metadata: Record<string, unknown>): NotebookEdit {
+    const edit = new NotebookEdit(new NotebookRange(index, index), []);
+    edit.newCellMetadata = metadata;
+    return edit;
+  }
+  static updateNotebookMetadata(metadata: Record<string, unknown>): NotebookEdit {
+    const edit = new NotebookEdit(new NotebookRange(0, 0), []);
+    edit.newNotebookMetadata = metadata;
+    return edit;
+  }
+}

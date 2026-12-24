@@ -1,0 +1,24 @@
+{
+  "extends": "@harness/tsconfig/vue.json",
+  "compilerOptions": {
+    "types": [
+      "vite/client"
+    ],
+    "module": "ESNext",
+    "lib": [
+      "ES2024",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "moduleResolution": "bundler"
+  },
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.vue",
+    "vite.config.ts",
+    "server.ts",
+    "server-modules.ts",
+    "scripts/dev.ts",
+    "uno.config.ts"
+  ]
+}

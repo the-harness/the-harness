@@ -1,0 +1,20 @@
+{
+  "name": "@harness/test-coding-agent",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@harness/agent-preset": "workspace:*",
+    "@harness/brand": "workspace:*",
+    "@harness/dsh-tools": "workspace:*",
+    "@harness/pi-coding-agent": "workspace:*",
+    "@harness/subagent-tool": "workspace:*",
+    "@harness/variants": "workspace:*"
+  },
+  "devDependencies": {
+    "@harness/tsconfig": "workspace:*",
+    "typescript": "catalog:"
+  }
+}

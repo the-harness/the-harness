@@ -1,0 +1,29 @@
+{
+  "name": "@harness/kimi-compaction",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./setups": "./src/setups.ts"
+  },
+  "dependencies": {
+    "@harness/agent-loop": "workspace:*",
+    "@harness/compaction-notice": "workspace:*",
+    "@harness/context": "workspace:*",
+    "@harness/context-size": "workspace:*",
+    "@harness/di": "workspace:*",
+    "@harness/kimi-todo": "workspace:*",
+    "@harness/llm": "workspace:*",
+    "@harness/model": "workspace:*",
+    "@harness/model-selection": "workspace:*",
+    "@harness/compaction-slices": "workspace:*",
+    "@harness/slash-commands": "workspace:*",
+    "@harness/variants": "workspace:*",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@harness/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "@harness/telemetry-nostr",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./operator": "./src/operator.ts"
+  },
+  "dependencies": {
+    "@harness/telemetry": "workspace:*"
+  },
+  "devDependencies": {
+    "@harness/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}

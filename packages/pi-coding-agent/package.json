@@ -1,0 +1,25 @@
+{
+  "name": "@harness/pi-coding-agent",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@harness/agent-preset": "workspace:*",
+    "@harness/brand": "workspace:*",
+    "@harness/compaction-notice": "workspace:*",
+    "@harness/context-size": "workspace:*",
+    "@harness/di": "workspace:*",
+    "@harness/mcp": "workspace:*",
+    "@harness/pi-compaction": "workspace:*",
+    "@harness/pi-prompt": "workspace:*",
+    "@harness/pi-tools": "workspace:*",
+    "@harness/tool-call": "workspace:*",
+    "@harness/variants": "workspace:*"
+  },
+  "devDependencies": {
+    "@harness/tsconfig": "workspace:*",
+    "typescript": "catalog:"
+  }
+}

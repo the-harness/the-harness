@@ -1,0 +1,47 @@
+{
+  "name": "@harness/browser-proxy",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./contract": "./src/contract.ts",
+    "./setups": "./src/setups.ts",
+    "./ui": "./src/ui/index.ts",
+    "./workbench": "./src/ui/workbench.ts"
+  },
+  "dependencies": {
+    "@harness/browser": "workspace:*",
+    "@harness/browser-ast": "workspace:*",
+    "@harness/browser-cookie": "workspace:*",
+    "@harness/bundler": "workspace:*",
+    "@harness/config": "workspace:*",
+    "@harness/di": "workspace:*",
+    "@harness/hooks": "workspace:*",
+    "@harness/rpc": "workspace:*",
+    "@harness/sqlite": "workspace:*",
+    "@harness/stream": "workspace:*",
+    "@harness/ui-commands": "workspace:*",
+    "@harness/ui-components-base": "workspace:*",
+    "@harness/ui-di": "workspace:*",
+    "@harness/ui-panel": "workspace:*",
+    "@harness/ui-settings": "workspace:*",
+    "@harness/ui-storage": "workspace:*",
+    "@harness/ui-tabs": "workspace:*",
+    "@harness/variants": "workspace:*",
+    "impit": "^0.8.0",
+    "lightningcss": "^1.30.1",
+    "parse5-html-rewriting-stream": "^7.0.0",
+    "reactivity": "catalog:",
+    "tldts": "^7.0.18",
+    "undici": "^7.5.0",
+    "vue": "catalog:",
+    "ws": "^8.19.0",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@harness/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "@types/ws": "^8.18.1",
+    "typescript": "catalog:"
+  }
+}

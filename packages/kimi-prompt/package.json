@@ -1,0 +1,30 @@
+{
+  "name": "@harness/kimi-prompt",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./setups": "./src/setups.ts"
+  },
+  "dependencies": {
+    "@harness/agent-loop": "workspace:*",
+    "@harness/context": "workspace:*",
+    "@harness/context-injection": "workspace:*",
+    "@harness/cwd": "workspace:*",
+    "@harness/di": "workspace:*",
+    "@harness/fs": "workspace:*",
+    "@harness/harness-identity": "workspace:*",
+    "@harness/kimi-plan": "workspace:*",
+    "@harness/kimi-subagent": "workspace:*",
+    "@harness/kimi-todo": "workspace:*",
+    "@harness/llm": "workspace:*",
+    "@harness/skills": "workspace:*",
+    "@harness/tool-call": "workspace:*",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@harness/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}

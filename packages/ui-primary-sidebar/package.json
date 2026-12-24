@@ -1,0 +1,22 @@
+{
+  "name": "@harness/ui-primary-sidebar",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@harness/config": "workspace:*",
+    "@harness/di": "workspace:*",
+    "@harness/ui-components-view": "workspace:*",
+    "@harness/ui-di": "workspace:*",
+    "@harness/ui-sidebar": "workspace:*",
+    "@harness/ui-storage": "workspace:*",
+    "vue": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@harness/tsconfig": "workspace:*",
+    "typescript": "catalog:"
+  }
+}

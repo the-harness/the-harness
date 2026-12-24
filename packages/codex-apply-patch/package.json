@@ -1,0 +1,19 @@
+{
+  "name": "@harness/codex-apply-patch",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "devDependencies": {
+    "@harness/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  },
+  "dependencies": {
+    "@harness/cwd": "workspace:*",
+    "@harness/di": "workspace:*",
+    "@harness/executor-manager": "workspace:*",
+    "@harness/fs": "workspace:*"
+  }
+}

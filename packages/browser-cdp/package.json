@@ -1,0 +1,35 @@
+{
+  "name": "@harness/browser-cdp",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./contract": "./src/contract.ts",
+    "./setups": "./src/setups.ts",
+    "./ui": "./src/ui/index.ts",
+    "./workbench": "./src/ui/workbench.ts"
+  },
+  "dependencies": {
+    "@harness/brand": "workspace:*",
+    "@harness/browser": "workspace:*",
+    "@harness/browser-cookie": "workspace:*",
+    "@harness/di": "workspace:*",
+    "@harness/rpc": "workspace:*",
+    "@harness/stream": "workspace:*",
+    "@harness/ui-commands": "workspace:*",
+    "@harness/ui-di": "workspace:*",
+    "@harness/ui-panel": "workspace:*",
+    "@harness/ui-storage": "workspace:*",
+    "@harness/ui-tabs": "workspace:*",
+    "@harness/variants": "workspace:*",
+    "reactivity": "catalog:",
+    "vue": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@harness/tsconfig": "workspace:*",
+    "@playwright/test": "^1.65.1",
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}

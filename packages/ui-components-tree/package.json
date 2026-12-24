@@ -1,0 +1,17 @@
+{
+  "name": "@harness/ui-components-tree",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@harness/ui-components-base": "workspace:*",
+    "monaco-editor": "catalog:",
+    "vue": "catalog:"
+  },
+  "devDependencies": {
+    "@harness/tsconfig": "workspace:*",
+    "typescript": "catalog:"
+  }
+}

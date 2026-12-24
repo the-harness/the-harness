@@ -1,0 +1,501 @@
+/*
+ * UI reference skill: vscode-ui
+ * Reference revision: 4378eb0b965339a354d357fcb5ae33d2e10bf20e
+ * Reference components: TreeView, List, IconLabel, Checkbox
+ * Adaptation: Classic tree metrics and list states using workbench theme tokens.
+ */
+/* Copyright (c) Microsoft Corporation. All rights reserved. Licensed under the MIT License. */
+
+.vc-tree-root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.vc-tree-root.vc-tree-auto {
+  height: auto;
+}
+
+.vc-tree-root:not(.vc-tree-auto) .vc-tree {
+  height: calc(100% - var(--vc-tree-find-height));
+}
+
+.vc-tree {
+  --vc-tree-contrast: var(--vscode-contrastActiveBorder, var(--contrast-active-border));
+  position: relative;
+  width: 100%;
+  font-size: 13px;
+  line-height: var(--vc-tree-row-height);
+  white-space: nowrap;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: 0 !important;
+}
+
+.vc-tree-viewport {
+  height: 100%;
+  overflow: auto;
+  scrollbar-width: none;
+}
+
+.vc-tree-root.vc-tree-auto .vc-tree-viewport {
+  height: auto;
+  overflow: visible;
+}
+
+.vc-tree-viewport::-webkit-scrollbar {
+  display: none;
+}
+
+.vc-tree-rows {
+  position: relative;
+  width: 100%;
+  transform: translate3d(0, 0, 0);
+  contain: strict;
+  overflow: hidden;
+}
+
+.vc-tree-row {
+  position: absolute;
+  isolation: isolate;
+  left: 0;
+  width: 100%;
+  height: var(--vc-tree-row-height);
+  box-sizing: border-box;
+  overflow: hidden;
+  cursor: pointer;
+  outline-offset: -1px;
+  background-color: var(--vc-row-background, transparent);
+}
+
+.vc-tree:not(.element-focused):not(:active):focus::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  outline: 1px solid var(--vc-tree-contrast);
+  outline-offset: -1px;
+  pointer-events: none;
+  z-index: 15;
+}
+
+.vc-tree-row-inner {
+  display: flex;
+  align-items: center;
+  position: relative;
+  /* Paint guides and row controls above this row's background but below its inset outline. */
+  z-index: -1;
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  padding-right: 12px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.vc-tree-indent {
+  position: absolute;
+  top: 0;
+  left: 16px;
+  height: 100%;
+  display: flex;
+  pointer-events: none;
+}
+
+.vc-tree-indent-guide {
+  width: var(--vc-tree-indent);
+  height: 100%;
+  flex-shrink: 0;
+  border-left: 1px solid transparent;
+  box-sizing: border-box;
+  opacity: 0;
+  transition: opacity 0.1s linear;
+}
+
+.vc-tree:hover .vc-tree-indent-guide:not(.active),
+.vc-tree.always .vc-tree-indent-guide:not(.active) {
+  opacity: 1;
+  border-left-color: var(
+    --tree-indent-guide-inactive,
+    color-mix(in srgb, var(--tree-indent-guide, var(--subtle)) 40%, transparent)
+  );
+}
+
+.vc-tree .vc-tree-indent-guide.active {
+  opacity: 1;
+  border-left-color: var(--tree-indent-guide, var(--subtle));
+}
+
+.vc-tree-twistie {
+  box-sizing: content-box;
+  width: 16px;
+  height: 100%;
+  padding-right: 6px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translateX(3px);
+}
+
+.vc-tree-twistie.compact {
+  width: 0;
+  padding-right: 0;
+  visibility: hidden;
+}
+
+.vc-twistie-icon {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+.vc-tree-twistie.collapsed .vc-twistie-icon {
+  transform: rotate(-90deg);
+}
+
+.vc-twistie-loading {
+  display: block;
+  width: 16px;
+  height: 16px;
+  animation: vc-twistie-spin 1.25s steps(30) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vc-tree-indent-guide,
+  .vc-tree-scrollbar {
+    transition: none;
+  }
+  .vc-twistie-loading {
+    animation: none;
+  }
+}
+
+@keyframes vc-twistie-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.vc-tree-contents {
+  flex: 1;
+  display: flex;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.vc-tree-label-container {
+  flex: 1;
+  width: 100%;
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  height: 100%;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--vc-decoration-color, inherit);
+}
+
+.vc-tree-label-container.strikethrough :is(.vc-tree-label, .vc-tree-description) {
+  text-decoration: line-through;
+}
+
+.vc-tree-label-container.faded {
+  opacity: 0.6;
+}
+
+.vc-tree-row.group .vc-tree-label {
+  font-weight: 600;
+}
+
+.vc-tree-row.disabled {
+  cursor: default;
+}
+
+.vc-tree-row.disabled .vc-tree-row-inner {
+  opacity: 0.55;
+}
+
+.vc-tree-compressed-separator {
+  opacity: 0.5;
+  margin: 0 2px;
+}
+
+.vc-tree-resource[data-decoration]::after {
+  content: attr(data-decoration);
+  margin-left: auto;
+  padding: 0 4px 0 5px;
+  opacity: 0.75;
+  font-size: 90%;
+  font-weight: 600;
+  color: var(--vc-badge-color, var(--vc-decoration-color, inherit));
+  flex-shrink: 0;
+}
+
+.vc-tree-checkbox {
+  position: relative;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin: 3px 6px 3px 0;
+  padding: 0;
+  appearance: none;
+  border: 1px solid var(--vscode-checkbox-border, var(--control-border));
+  border-radius: 3px;
+  background: var(--vscode-checkbox-background, var(--input));
+  color: var(--vscode-checkbox-foreground, var(--fg));
+  cursor: pointer;
+}
+
+.vc-tree-checkbox:checked::before {
+  content: "";
+  display: block;
+  width: 5px;
+  height: 10px;
+  margin: 1px auto;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+
+.vc-tree-checkbox:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.vc-tree-row.selected .vc-tree-checkbox {
+  background: var(--vscode-checkbox-selectBackground, var(--vscode-checkbox-background, var(--input)));
+  border-color: var(--vscode-checkbox-selectBorder, var(--vscode-checkbox-border, var(--control-border)));
+}
+
+@media (forced-colors: active) {
+  .vc-tree-checkbox {
+    appearance: auto;
+  }
+}
+
+.vc-tree-node-icon {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin-right: 6px;
+}
+
+.vc-tree-label {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+}
+
+.vc-tree-description {
+  margin-left: 0.5em;
+  font-size: 0.9em;
+  opacity: 0.7;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+}
+
+:root[data-theme="light"] .vc-tree-description {
+  opacity: 0.95;
+}
+
+.vc-tree .vc-tree-row:is(.focused, .selected) .vc-tree-description {
+  opacity: 1;
+}
+
+.vc-tree-row .actions {
+  display: none;
+  align-items: center;
+  margin-left: auto;
+  padding-left: 4px;
+  flex-shrink: 0;
+}
+
+.vc-tree-row:is(:hover, :focus-within, .selected, .focused) .actions:has(> *) {
+  display: flex;
+}
+
+.vc-tree-row .actions .icon-button {
+  width: 20px;
+  height: 20px;
+  padding: 2px;
+  color: var(--vscode-icon-foreground, var(--fg));
+}
+
+.vc-tree-trailing {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: auto;
+  padding-left: 6px;
+  flex-shrink: 0;
+}
+
+.vc-tree-trailing:empty {
+  display: none;
+}
+
+.vc-tree-row:is(:hover, :focus-within, .selected, .focused) .actions:has(> *) + .vc-tree-trailing {
+  margin-left: 2px;
+}
+
+.vc-tree-row:is(:hover, :focus-within, .selected, .focused) .vc-tree-resource:has(.actions > *)::after,
+.vc-tree-resource:has(.vc-tree-trailing:not(:empty))::after {
+  margin-left: 0;
+}
+
+.vc-tree-row:hover {
+  outline: 1px dashed var(--vc-tree-contrast);
+}
+
+.vc-tree-row:hover:not(.selected):not(.focused) {
+  --vc-row-background: var(--hover);
+  color: var(--vscode-list-hoverForeground, inherit);
+}
+
+.vc-tree-row.focused {
+  --vc-row-background: var(--vscode-list-inactiveFocusBackground, transparent);
+  outline: 1px dotted var(--vscode-list-inactiveFocusOutline);
+}
+
+.vc-tree-row.selected {
+  --vc-row-selected-focus-outline: 1px solid var(
+    --vscode-list-focusAndSelectionOutline,
+    var(--vc-tree-contrast, var(--vscode-list-focusOutline, var(--selection-border)))
+  );
+  --vc-row-background: var(--selected);
+  --vc-row-icon: var(--vscode-list-inactiveSelectionIconForeground);
+  color: var(--selected-fg);
+  outline: 1px dotted var(--vc-tree-contrast);
+}
+
+.vc-tree-row.selected .vc-tree-label-container {
+  color: inherit;
+}
+
+.vc-tree-row.focused.selected {
+  outline: 1px dotted var(--vc-tree-contrast, var(--vscode-list-inactiveFocusOutline));
+}
+
+.vc-tree-row.sticky:focus,
+.vc-tree:focus .vc-tree-row.focused {
+  --vc-row-background: var(--vscode-list-focusBackground, transparent);
+  color: var(--vscode-list-focusForeground, inherit);
+}
+
+.vc-tree-row.sticky:focus,
+.vc-tree:is(:focus, [data-context-menu-open]) .vc-tree-row.focused {
+  outline: 1px solid var(--vscode-list-focusOutline, var(--vc-tree-contrast, var(--selection-border)));
+}
+
+.vc-tree-row.sticky.selected:focus,
+.vc-tree:focus .vc-tree-row.selected {
+  --vc-row-background: var(--active-selection);
+  --vc-row-icon: var(--vscode-list-activeSelectionIconForeground);
+  color: var(--active-selection-fg);
+}
+
+.vc-tree-row.sticky.selected:focus,
+.vc-tree:focus .vc-tree-row.selected.focused {
+  outline: var(--vc-row-selected-focus-outline);
+}
+
+.vc-tree-row.selected :is(.vc-tree-node-icon, .vc-tree-twistie, .actions .icon-button) {
+  color: var(--vc-row-icon, inherit);
+}
+
+.vc-tree:focus .vc-tree-row.selected .vc-tree-resource::after {
+  color: inherit;
+}
+
+.vc-tree-row.drag-before {
+  box-shadow: inset 0 2px 0 0 var(--selection-border);
+}
+
+.vc-tree-row.drag-after {
+  box-shadow: inset 0 -2px 0 0 var(--selection-border);
+}
+
+.vc-tree-row.drag-inside {
+  --vc-row-background: var(--drop-background) !important;
+  outline: 1px solid var(--selection-border);
+  outline-offset: -1px;
+}
+
+.vc-tree-scrollbar {
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 100%;
+  width: 10px;
+  z-index: 14;
+  background: var(--vscode-scrollbar-background, transparent);
+  opacity: 0;
+  pointer-events: none;
+  touch-action: none;
+  transition: opacity 800ms linear;
+}
+
+.vc-tree-scrollbar.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 100ms linear;
+}
+
+.vc-tree-thumb {
+  position: absolute;
+  width: 10px;
+  background: var(--scrollbar-thumb);
+}
+
+.vc-tree-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+}
+
+.vc-tree-thumb.active {
+  background: var(--scrollbar-thumb-active);
+}
+
+.vc-tree-shadow {
+  position: absolute;
+  top: 0;
+  left: 3px;
+  width: 100%;
+  height: 3px;
+  box-shadow: var(--vscode-scrollbar-shadow, var(--shadow)) 0 6px 6px -6px inset;
+  pointer-events: none;
+}
+
+.vc-tree-shadow-corner {
+  left: 0;
+  width: 3px;
+}
+
+.vc-tree .vc-tree-row.sticky {
+  background-color: var(--vscode-sideBarStickyScroll-background, var(--surface));
+  background-image: linear-gradient(var(--vc-row-background, transparent), var(--vc-row-background, transparent));
+}
+
+.vc-tree .vc-tree-row.sticky-last {
+  box-shadow: inset 0 -1px var(--vscode-sideBarStickyScroll-border, transparent),
+    0 3px 3px -3px var(--vscode-sideBarStickyScroll-shadow, var(--shadow));
+}
+
+.vc-tree .vc-tree-row.sticky:hover {
+  background-image: linear-gradient(var(--hover), var(--hover));
+}
+
+.vc-tree-match {
+  background-color: var(--vscode-list-filterMatchBackground, color-mix(in srgb, var(--accent) 30%, transparent));
+  outline: 1px dotted var(--vscode-list-filterMatchBorder, var(--vc-tree-contrast));
+  outline-offset: -1px;
+}

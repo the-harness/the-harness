@@ -1,0 +1,30 @@
+{
+  "name": "@harness/executor-ssh",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./setups": "./src/setups.ts"
+  },
+  "dependencies": {
+    "@harness/brand": "workspace:*",
+    "@harness/bundler": "workspace:*",
+    "@harness/di": "workspace:*",
+    "@harness/executor-manager": "workspace:*",
+    "@harness/executor-stdio": "workspace:*",
+    "@harness/harness-identity": "workspace:*",
+    "@harness/harness-ssh": "workspace:*",
+    "@harness/remote-package": "workspace:*",
+    "@harness/rpc": "workspace:*",
+    "@harness/sqlite": "workspace:*",
+    "@harness/state-sync": "workspace:*",
+    "@harness/transport-ssh": "workspace:*",
+    "@harness/workspace-fs": "workspace:*",
+    "reactivity": "catalog:"
+  },
+  "devDependencies": {
+    "@harness/tsconfig": "workspace:*",
+    "typescript": "catalog:"
+  }
+}

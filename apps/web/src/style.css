@@ -1,0 +1,3 @@
+@layer host-base, host-components, plugin, host-utilities;
+
+@import "@harness/ui-theme/workbench.css";

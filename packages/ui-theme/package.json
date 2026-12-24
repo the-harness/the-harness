@@ -1,0 +1,20 @@
+{
+  "name": "@harness/ui-theme",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./tokens.css": "./src/tokens.css",
+    "./workbench.css": "./src/workbench.css"
+  },
+  "dependencies": {
+    "@harness/config": "workspace:*",
+    "@harness/di": "workspace:*",
+    "vue": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@harness/tsconfig": "workspace:*",
+    "typescript": "catalog:"
+  }
+}

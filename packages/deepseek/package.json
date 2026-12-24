@@ -1,0 +1,37 @@
+{
+  "name": "@harness/deepseek",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./setups": "./src/setups.ts",
+    "./workbench": "./src/workbench.ts"
+  },
+  "dependencies": {
+    "@harness/auth": "workspace:*",
+    "@harness/brand": "workspace:*",
+    "@harness/deepseek-asr": "workspace:*",
+    "@harness/deepseek-core": "workspace:*",
+    "@harness/deepseek-files": "workspace:*",
+    "@harness/deepseek-llm": "workspace:*",
+    "@harness/deepseek-ocr": "workspace:*",
+    "@harness/deepseek-tts": "workspace:*",
+    "@harness/deepseek-web-search": "workspace:*",
+    "@harness/di": "workspace:*",
+    "@harness/model": "workspace:*",
+    "@harness/model-catalog": "workspace:*",
+    "@harness/model-pricing": "workspace:*",
+    "@harness/model-provider": "workspace:*",
+    "@harness/provider-manager": "workspace:*",
+    "@harness/rpc": "workspace:*",
+    "@harness/openai-model-catalog": "workspace:*",
+    "reactivity": "catalog:",
+    "vue": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@harness/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}

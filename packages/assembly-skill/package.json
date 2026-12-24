@@ -1,0 +1,16 @@
+{
+  "name": "@harness/assembly-skill",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@harness/builtin-skills": "workspace:*",
+    "@harness/di": "workspace:*"
+  },
+  "devDependencies": {
+    "@harness/tsconfig": "workspace:*",
+    "typescript": "catalog:"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "name": "@harness/browser-tools",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./setups": "./src/setups.ts",
+    "./workbench": "./src/ui/workbench.ts"
+  },
+  "dependencies": {
+    "@harness/browser": "workspace:*",
+    "@harness/browser-ax": "workspace:*",
+    "@harness/browser-proxy": "workspace:*",
+    "@harness/chat-transcript": "workspace:*",
+    "@harness/config": "workspace:*",
+    "@harness/di": "workspace:*",
+    "@harness/llm": "workspace:*",
+    "@harness/session-storage": "workspace:*",
+    "@harness/tool-call": "workspace:*",
+    "@harness/ui-components-base": "workspace:*",
+    "@harness/ui-components-tools": "workspace:*",
+    "@harness/ui-di": "workspace:*",
+    "@harness/ui-notifications": "workspace:*",
+    "@harness/ui-tabs": "workspace:*",
+    "vue": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@harness/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}

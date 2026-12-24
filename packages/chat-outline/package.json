@@ -1,0 +1,30 @@
+{
+  "name": "@harness/chat-outline",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./types": "./src/types.ts",
+    "./contract": "./src/contract.ts",
+    "./setups": "./src/setups.ts",
+    "./ui": "./src/ui.ts",
+    "./workbench": "./src/workbench.ts"
+  },
+  "dependencies": {
+    "@harness/access": "workspace:*",
+    "@harness/chat-transcript": "workspace:*",
+    "@harness/context": "workspace:*",
+    "@harness/di": "workspace:*",
+    "@harness/llm": "workspace:*",
+    "@harness/rpc": "workspace:*",
+    "@harness/session-manager": "workspace:*",
+    "@harness/ui-chat-manager": "workspace:*",
+    "@harness/ui-components-base": "workspace:*",
+    "@harness/ui-components-view": "workspace:*",
+    "@harness/ui-di": "workspace:*",
+    "@harness/ui-secondary-sidebar": "workspace:*",
+    "@harness/ui-tabs": "workspace:*",
+    "vue": "catalog:",
+    "zod": "catalog:"
+  }
+}

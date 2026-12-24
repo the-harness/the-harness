@@ -1,0 +1,21 @@
+{
+  "name": "@harness/browser-ax",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./contract": "./src/contract.ts"
+  },
+  "dependencies": {
+    "@harness/browser": "workspace:*",
+    "@harness/bundler": "workspace:*",
+    "@harness/di": "workspace:*",
+    "aria-query": "^5.3.2",
+    "dom-accessibility-api": "^0.6.3",
+    "modern-screenshot": "^4.7.0"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}
