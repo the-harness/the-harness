@@ -1,0 +1,84 @@
+/*
+ * UI reference skill: vscode-ui
+ * Reference revision: 4378eb0b965339a354d357fcb5ae33d2e10bf20e
+ * Reference components: Theme, WorkbenchLayout, ActivityBar, SidebarTitle, CompositeBar, EditorTabs, List, Pane, InputBox, ActionBar, Button, QuickInputShell, StatusBar, Sash.
+ * Adaptation: Classic workbench density, title actions and list selection, with composed chat controls and Dockview docking.
+ * EditorTabs uses Dockview's group state and layers its tab edges over the split and strip dividers.
+ * Horizontal activity indicators follow VS Code 1f8d8b21a2e98baccf533e6f453156b0a323ea84 paneCompositePart.css, flattened to one pseudo-element.
+ * Copyright (c) Microsoft Corporation. All rights reserved. Licensed under the MIT License.
+ */
+@import "./tokens.css";
+@import "./base.css";
+
+/* Theme tokens are the only colors UI packages may read; the VS Code color theme
+ * bridge in vscode-editor-compat overrides them when a contributed theme is active. */
+:root {
+  --bg: var(--h-bg);
+  --selected-fg: var(--fg);
+  --active-selection-fg: var(--fg);
+  --surface: var(--h-surface);
+  --raised: var(--h-raised);
+  --input: var(--h-input);
+  --border: var(--h-border);
+  --control-border: var(--h-control-border);
+  --fg: var(--h-fg);
+  --strong: var(--h-strong);
+  --muted: var(--h-muted);
+  --subtle: var(--h-subtle);
+  --accent: var(--h-accent);
+  --button: var(--h-button);
+  --button-hover: var(--h-button-hover);
+  --hover: var(--h-hover);
+  --selected: var(--h-selected);
+  --active-selection: var(--h-active-selection);
+  --selection-border: var(--h-selection-border);
+  --sash-hover-border: #007fd4;
+  --drop-background: #383b3d;
+  --editor-group-drop-background: rgba(83, 89, 93, 0.5);
+  --activity-border: #bfbfbf;
+  --tab-top-border: #007fd4;
+  --tab-unfocused-active-bg: var(--bg);
+  --tab-unfocused-inactive-fg: #444444;
+  --tab-unfocused-border-opacity: 50%;
+  --editor-group-border: #444444;
+  --panel-active-border: #007fd4;
+  --menu-selection: #0078d426;
+  --quick-input-focus-bg: #04395e;
+  --quick-input-focus-fg: #ffffff;
+  --error-bg: var(--h-error-bg);
+  --error-border: var(--h-error-border);
+  --error-fg: var(--h-error-fg);
+  --warning-bg: var(--h-warning-bg);
+  --warning-fg: var(--h-warning-fg);
+  --green: var(--h-green);
+  --red: var(--h-red);
+  --modified: #e5ba7d;
+  --code: var(--h-code);
+  --shadow: var(--h-shadow);
+  --scrollbar-thumb: #8884;
+  --scrollbar-thumb-hover: #8887;
+  --scrollbar-thumb-active: #888b;
+  --tree-indent-guide: #585858;
+  --tree-indent-guide-inactive: #58585866;
+}
+:root[data-theme="light"] {
+  --sash-hover-border: #0090f1;
+  --drop-background: #d6ebff;
+  --editor-group-drop-background: rgba(38, 119, 203, 0.18);
+  --activity-border: #000000;
+  --tab-top-border: #000000;
+  --tab-unfocused-active-bg: var(--surface);
+  --tab-unfocused-inactive-fg: #bbbbbb;
+  --tab-unfocused-border-opacity: 70%;
+  --editor-group-border: #e7e7e7;
+  --panel-active-border: #000000;
+  --menu-selection: #0060c01a;
+  --quick-input-focus-bg: #0060c0;
+  --quick-input-focus-fg: #ffffff;
+  --modified: #667309;
+  --scrollbar-thumb: #00000033;
+  --scrollbar-thumb-hover: #00000055;
+  --scrollbar-thumb-active: #00000080;
+  --tree-indent-guide: #a9a9a9;
+  --tree-indent-guide-inactive: #a9a9a966;
+}

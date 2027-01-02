@@ -1,0 +1,15 @@
+{
+  "name": "@harness/ui-file-icons",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "vue": "catalog:"
+  },
+  "devDependencies": {
+    "@harness/tsconfig": "workspace:*",
+    "typescript": "catalog:"
+  }
+}

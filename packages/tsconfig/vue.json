@@ -1,0 +1,4 @@
+{
+  "extends": "./browser.json",
+  "files": ["./shims-vue.d.ts"]
+}

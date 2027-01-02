@@ -1,0 +1,49 @@
+{
+  "name": "@harness/automation",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./types": "./src/types.ts",
+    "./contract": "./src/contract.ts",
+    "./access": "./src/access.ts",
+    "./setups": "./src/setups.ts",
+    "./ptc": "./src/ptc.ts",
+    "./ui": "./src/ui/index.ts",
+    "./workbench": "./src/ui/workbench.ts"
+  },
+  "dependencies": {
+    "@harness/access": "workspace:*",
+    "@harness/builtin-skills": "workspace:*",
+    "@harness/di": "workspace:*",
+    "@harness/fs": "workspace:*",
+    "@harness/gateway": "workspace:*",
+    "@harness/harness-identity": "workspace:*",
+    "@harness/jobs": "workspace:*",
+    "@harness/module-loader": "workspace:*",
+    "@harness/ptc-namespaces": "workspace:*",
+    "@harness/rpc": "workspace:*",
+    "@harness/session-manager": "workspace:*",
+    "@harness/sqlite": "workspace:*",
+    "@harness/state-sync": "workspace:*",
+    "@harness/the-tools": "workspace:*",
+    "@harness/ui-commands": "workspace:*",
+    "@harness/ui-components-base": "workspace:*",
+    "@harness/ui-components-tree": "workspace:*",
+    "@harness/ui-di": "workspace:*",
+    "@harness/ui-editor": "workspace:*",
+    "@harness/ui-menu": "workspace:*",
+    "@harness/ui-primary-sidebar": "workspace:*",
+    "@harness/ui-status-bar": "workspace:*",
+    "@harness/ui-tabs": "workspace:*",
+    "@harness/variants": "workspace:*",
+    "reactivity": "catalog:",
+    "vue": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@harness/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}

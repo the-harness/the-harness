@@ -1,0 +1,43 @@
+{
+  "name": "@harness/trajectory",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./types": "./src/types.ts",
+    "./contract": "./src/contract.ts",
+    "./setups": "./src/setups.ts",
+    "./ui": "./src/ui.ts",
+    "./workbench": "./src/workbench.ts"
+  },
+  "dependencies": {
+    "@harness/access": "workspace:*",
+    "@harness/agent-loop": "workspace:*",
+    "@harness/chat-transcript": "workspace:*",
+    "@harness/context": "workspace:*",
+    "@harness/di": "workspace:*",
+    "@harness/llm": "workspace:*",
+    "@harness/session-draft": "workspace:*",
+    "@harness/session-manager": "workspace:*",
+    "@harness/stream": "workspace:*",
+    "@harness/token-usage": "workspace:*",
+    "@harness/ui-chat-manager": "workspace:*",
+    "@harness/ui-components-view": "workspace:*",
+    "@harness/ui-di": "workspace:*",
+    "@harness/ui-secondary-sidebar": "workspace:*",
+    "@harness/ui-tabs": "workspace:*",
+    "katex": "^0.16.47",
+    "markdown-it": "^14.3.1",
+    "markdown-it-footnote": "^4.0.0",
+    "markdown-it-katex": "^2.0.3",
+    "reactivity": "catalog:",
+    "shiki": "catalog:",
+    "vue": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@harness/tsconfig": "workspace:*",
+    "@types/markdown-it": "^14.2.0",
+    "typescript": "catalog:"
+  }
+}

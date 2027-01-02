@@ -1,0 +1,6 @@
+{
+  "extends": "@harness/tsconfig/vue.json",
+  "compilerOptions": {
+    "types": ["node"]
+  }
+}

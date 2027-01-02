@@ -1,0 +1,25 @@
+{
+  "name": "@harness/access-token",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./contract": "./src/contract.ts",
+    "./setups": "./src/setups.ts"
+  },
+  "dependencies": {
+    "@harness/access": "workspace:*",
+    "@harness/brand": "workspace:*",
+    "@harness/di": "workspace:*",
+    "@harness/rpc": "workspace:*",
+    "@harness/sqlite": "workspace:*",
+    "@harness/state-sync": "workspace:*",
+    "@harness/variants": "workspace:*",
+    "reactivity": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}

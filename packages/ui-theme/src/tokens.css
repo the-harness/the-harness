@@ -1,0 +1,60 @@
+/* Public Theme Tokens contract for host and extension UIs. */
+:root {
+  color-scheme: dark;
+  --h-bg: #121314;
+  --h-surface: #191a1b;
+  --h-raised: #202122;
+  --h-input: #191a1b;
+  --h-border: #2a2b2c;
+  --h-control-border: #333536;
+  --h-fg: #bfbfbf;
+  --h-strong: #ededed;
+  --h-muted: #8c8c8c;
+  --h-subtle: #87898b;
+  --h-accent: #3794ff;
+  --h-button: #0e639c;
+  --h-button-hover: #1177bb;
+  --h-hover: #ffffff14;
+  --h-selected: #2c2d2e;
+  --h-active-selection: #ffffff22;
+  --h-selection-border: #007fd4;
+  --h-error-bg: #3a1d1d;
+  --h-error-border: #be1100;
+  --h-error-fg: #bfbfbf;
+  --h-warning-bg: #5a4315;
+  --h-warning-fg: #cca700;
+  --h-green: #73c991;
+  --h-red: #f48771;
+  --h-code: #16191d;
+  --h-shadow: #0006;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --h-bg: #ffffff;
+  --h-surface: #fafafd;
+  --h-raised: #fafafd;
+  --h-input: #ffffff;
+  --h-border: #f0f1f2;
+  --h-control-border: #d8d8d8;
+  --h-fg: #202020;
+  --h-strong: #202020;
+  --h-muted: #606060;
+  --h-subtle: #6b6d70;
+  --h-accent: #006ab1;
+  --h-button: #007acc;
+  --h-button-hover: #0062a3;
+  --h-hover: #00000014;
+  --h-selected: #dadada99;
+  --h-active-selection: #00000025;
+  --h-selection-border: #0090f1;
+  --h-error-bg: #fdeded;
+  --h-error-border: #ad0707;
+  --h-error-fg: #202020;
+  --h-warning-bg: #fdf3d0;
+  --h-warning-fg: #8c6500;
+  --h-green: #587c0c;
+  --h-red: #ad0707;
+  --h-code: #eaeaea;
+  --h-shadow: #0000001f;
+}

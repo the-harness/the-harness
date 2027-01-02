@@ -1,0 +1,30 @@
+{
+  "name": "@harness/ui-workspace",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@harness/access": "workspace:*",
+    "@harness/brand": "workspace:*",
+    "@harness/di": "workspace:*",
+    "@harness/fs": "workspace:*",
+    "@harness/gateway": "workspace:*",
+    "@harness/hooks": "workspace:*",
+    "@harness/rpc": "workspace:*",
+    "@harness/state-sync": "workspace:*",
+    "@harness/ui-di": "workspace:*",
+    "@harness/ui-storage": "workspace:*",
+    "@harness/workspace-catalog": "workspace:*",
+    "@harness/workspace-fs": "workspace:*",
+    "reactivity": "catalog:",
+    "vue": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@harness/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}

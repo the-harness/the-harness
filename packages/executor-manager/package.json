@@ -1,0 +1,36 @@
+{
+  "name": "@harness/executor-manager",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./contract": "./src/contract.ts",
+    "./tool-target": "./src/tool-target.ts",
+    "./ui": "./src/ui/index.ts"
+  },
+  "dependencies": {
+    "@harness/brand": "workspace:*",
+    "@harness/cwd": "workspace:*",
+    "@harness/di": "workspace:*",
+    "@harness/fs": "workspace:*",
+    "@harness/fs-node": "workspace:*",
+    "@harness/harness-identity": "workspace:*",
+    "@harness/llm": "workspace:*",
+    "@harness/remote-package": "workspace:*",
+    "@harness/rpc": "workspace:*",
+    "@harness/state-sync": "workspace:*",
+    "@harness/stream": "workspace:*",
+    "@harness/tool-call": "workspace:*",
+    "@harness/transport": "workspace:*",
+    "@harness/ui-file-picker": "workspace:*",
+    "@harness/ui-notifications": "workspace:*",
+    "@harness/ui-quick-input": "workspace:*",
+    "reactivity": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@harness/tsconfig": "workspace:*",
+    "typescript": "catalog:"
+  }
+}

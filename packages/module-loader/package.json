@@ -1,0 +1,21 @@
+{
+  "name": "@harness/module-loader",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@harness/bundler": "workspace:*",
+    "@harness/di": "workspace:*",
+    "@harness/fs": "workspace:*",
+    "@harness/harness-identity": "workspace:*",
+    "@harness/hot": "workspace:*",
+    "reactivity": "catalog:"
+  },
+  "devDependencies": {
+    "@harness/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}

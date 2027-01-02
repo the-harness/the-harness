@@ -1,0 +1,10 @@
+{
+  "extends": "@harness/tsconfig/browser.json",
+  "compilerOptions": {
+    "lib": [
+      "ES2024",
+      "DOM",
+      "DOM.Iterable"
+    ]
+  }
+}

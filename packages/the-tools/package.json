@@ -1,0 +1,27 @@
+{
+  "name": "@harness/the-tools",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./executor": "./src/executor.ts"
+  },
+  "dependencies": {
+    "@harness/context": "workspace:*",
+    "@harness/cwd": "workspace:*",
+    "@harness/di": "workspace:*",
+    "@harness/executor-manager": "workspace:*",
+    "@harness/executor-runtime": "workspace:*",
+    "@harness/fs": "workspace:*",
+    "@harness/harness-identity": "workspace:*",
+    "@harness/llm": "workspace:*",
+    "@harness/ptc-namespaces": "workspace:*",
+    "@harness/stream": "workspace:*",
+    "@harness/transport": "workspace:*"
+  },
+  "devDependencies": {
+    "@harness/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}

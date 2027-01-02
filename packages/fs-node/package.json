@@ -1,0 +1,27 @@
+{
+  "name": "@harness/fs-node",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./errors": "./src/errors.ts",
+    "./setups": "./src/setups.ts",
+    "./executor": "./src/executor/index.ts"
+  },
+  "dependencies": {
+    "@harness/di": "workspace:*",
+    "@harness/fs": "workspace:*",
+    "@harness/harness-identity": "workspace:*",
+    "@harness/rpc": "workspace:*",
+    "@harness/stream": "workspace:*",
+    "picomatch": "^4.0.7",
+    "reactivity": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@harness/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "@types/picomatch": "^4.0.2",
+    "typescript": "catalog:"
+  }
+}

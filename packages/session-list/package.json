@@ -1,0 +1,46 @@
+{
+  "name": "@harness/session-list",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./contract": "./src/contract.ts",
+    "./setups": "./src/setups.ts",
+    "./types": "./src/types.ts",
+    "./ui": "./src/ui/index.ts",
+    "./workbench": "./src/ui/workbench.ts"
+  },
+  "dependencies": {
+    "@harness/access": "workspace:*",
+    "@harness/brand": "workspace:*",
+    "@harness/di": "workspace:*",
+    "@harness/hooks": "workspace:*",
+    "@harness/rpc": "workspace:*",
+    "@harness/session-digest": "workspace:*",
+    "@harness/session-draft": "workspace:*",
+    "@harness/session-manager": "workspace:*",
+    "@harness/session-pin": "workspace:*",
+    "@harness/session-status": "workspace:*",
+    "@harness/session-title": "workspace:*",
+    "@harness/sqlite": "workspace:*",
+    "@harness/state-sync": "workspace:*",
+    "@harness/ui-commands": "workspace:*",
+    "@harness/ui-components-base": "workspace:*",
+    "@harness/ui-components-tree": "workspace:*",
+    "@harness/ui-di": "workspace:*",
+    "@harness/ui-notifications": "workspace:*",
+    "@harness/ui-primary-sidebar": "workspace:*",
+    "@harness/ui-session-launcher": "workspace:*",
+    "@harness/ui-tabs": "workspace:*",
+    "@harness/ui-workspace": "workspace:*",
+    "@harness/variants": "workspace:*",
+    "@harness/workspace-catalog": "workspace:*",
+    "reactivity": "catalog:",
+    "vue": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@harness/tsconfig": "workspace:*",
+    "typescript": "catalog:"
+  }
+}

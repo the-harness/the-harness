@@ -1,0 +1,23 @@
+{
+  "name": "@harness/ptc-tasks",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./ptc": "./src/ptc.ts",
+    "./setups": "./src/setups.ts"
+  },
+  "dependencies": {
+    "@harness/chat-control": "workspace:*",
+    "@harness/context": "workspace:*",
+    "@harness/di": "workspace:*",
+    "@harness/llm": "workspace:*",
+    "@harness/ptc-namespaces": "workspace:*",
+    "reactivity": "catalog:"
+  },
+  "devDependencies": {
+    "@harness/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}

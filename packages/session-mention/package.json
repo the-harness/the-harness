@@ -1,0 +1,25 @@
+{
+  "name": "@harness/session-mention",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./ui": "./src/ui/index.ts"
+  },
+  "dependencies": {
+    "@harness/chat-transcript": "workspace:*",
+    "@harness/di": "workspace:*",
+    "@harness/mentions": "workspace:*",
+    "@harness/session-list": "workspace:*",
+    "@harness/session-manager": "workspace:*",
+    "@harness/session-title": "workspace:*",
+    "@harness/ui-di": "workspace:*",
+    "@harness/variants": "workspace:*",
+    "fuse.js": "catalog:",
+    "vue": "catalog:"
+  },
+  "devDependencies": {
+    "@harness/tsconfig": "workspace:*",
+    "typescript": "catalog:"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "@harness/session-images",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./setups": "./src/setups.ts"
+  },
+  "dependencies": {
+    "@harness/model-input": "workspace:*",
+    "@harness/access": "workspace:*",
+    "@harness/agent-loop": "workspace:*",
+    "@harness/brand": "workspace:*",
+    "@harness/context": "workspace:*",
+    "@harness/di": "workspace:*",
+    "@harness/image-storage": "workspace:*",
+    "@harness/llm": "workspace:*",
+    "@harness/rpc": "workspace:*",
+    "@harness/session-digest": "workspace:*",
+    "@harness/session-manager": "workspace:*",
+    "@harness/session-runtime": "workspace:*",
+    "@harness/sqlite": "workspace:*",
+    "reactivity": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "extends": "@harness/tsconfig/node.json",
+  "compilerOptions": {
+    "types": ["node"]
+  }
+}

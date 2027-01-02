@@ -1,0 +1,19 @@
+{
+  "name": "@harness/session-storage",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./setups": "./src/setups.ts"
+  },
+  "dependencies": {
+    "@harness/brand": "workspace:*",
+    "@harness/di": "workspace:*",
+    "@harness/session-manager": "workspace:*",
+    "@harness/sqlite": "workspace:*",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  }
+}

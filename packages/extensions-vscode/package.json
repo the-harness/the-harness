@@ -1,0 +1,39 @@
+{
+  "name": "@harness/extensions-vscode",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./setups": "./src/setups.ts",
+    "./types": "./src/types.ts",
+    "./workbench": "./src/ui/workbench.ts"
+  },
+  "dependencies": {
+    "@harness/di": "workspace:*",
+    "@harness/extensions": "workspace:*",
+    "@harness/fs": "workspace:*",
+    "@harness/harness-identity": "workspace:*",
+    "@harness/rpc": "workspace:*",
+    "@harness/sqlite": "workspace:*",
+    "@harness/state-sync": "workspace:*",
+    "@harness/ui-components-base": "workspace:*",
+    "@harness/ui-di": "workspace:*",
+    "@harness/ui-markdown": "workspace:*",
+    "@harness/ui-menu": "workspace:*",
+    "@harness/ui-notifications": "workspace:*",
+    "@harness/ui-settings": "workspace:*",
+    "@harness/ui-tabs": "workspace:*",
+    "@harness/variants": "workspace:*",
+    "@harness/vscode-ext-host": "workspace:*",
+    "reactivity": "catalog:",
+    "semver": "^7.8.5",
+    "vue": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@harness/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "@types/semver": "^7.7.1",
+    "typescript": "catalog:"
+  }
+}

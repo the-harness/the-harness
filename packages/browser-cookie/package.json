@@ -1,0 +1,22 @@
+{
+  "name": "@harness/browser-cookie",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./contract": "./src/contract.ts"
+  },
+  "dependencies": {
+    "@harness/di": "workspace:*",
+    "@harness/secret-storage": "workspace:*",
+    "@harness/sqlite": "workspace:*",
+    "reactivity": "catalog:",
+    "tldts": "^7.0.19",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@harness/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}

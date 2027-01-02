@@ -1,0 +1,35 @@
+{
+  "name": "@harness/codex-tools",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./setups": "./src/setups.ts",
+    "./executor": "./src/executor/index.ts"
+  },
+  "dependencies": {
+    "@harness/codex-apply-patch": "workspace:*",
+    "@harness/cwd": "workspace:*",
+    "@harness/di": "workspace:*",
+    "@harness/executor-manager": "workspace:*",
+    "@harness/fs": "workspace:*",
+    "@harness/harness-identity": "workspace:*",
+    "@harness/jobs": "workspace:*",
+    "@harness/llm": "workspace:*",
+    "@harness/model": "workspace:*",
+    "@harness/model-selection": "workspace:*",
+    "@harness/rpc": "workspace:*",
+    "@harness/stream": "workspace:*",
+    "@harness/tool-call": "workspace:*",
+    "@harness/transport": "workspace:*",
+    "@harness/user-interaction": "workspace:*",
+    "@harness/web-search": "workspace:*",
+    "reactivity": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@harness/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}

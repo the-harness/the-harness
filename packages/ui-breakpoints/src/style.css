@@ -1,0 +1,35 @@
+.monaco-editor .harness-breakpoint::after {
+  content: "";
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--vscode-debugIcon-breakpointForeground, #e51400);
+  margin: auto;
+}
+
+.monaco-editor .harness-breakpoint.disabled::after {
+  background: transparent;
+  border: 2px solid var(--vscode-debugIcon-breakpointDisabledForeground, #848484);
+}
+
+.monaco-editor .harness-breakpoint.logpoint::after {
+  width: 8px;
+  height: 8px;
+  border-radius: 0;
+  transform: rotate(45deg);
+}
+
+@media (forced-colors: active) {
+  .monaco-editor .harness-breakpoint::after {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+
+  .monaco-editor .harness-breakpoint.disabled::after {
+    background: transparent;
+    border-color: CanvasText;
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "name": "@harness/ui-webview",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@harness/ui-di": "workspace:*",
+    "@harness/ui-tabs": "workspace:*",
+    "@harness/variants": "workspace:*",
+    "vue": "catalog:"
+  },
+  "devDependencies": {
+    "@harness/tsconfig": "workspace:*",
+    "typescript": "catalog:"
+  }
+}

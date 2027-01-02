@@ -1,0 +1,40 @@
+{
+  "name": "@harness/the-agent-preset",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@harness/agent-preset": "workspace:*",
+    "@harness/agent-team": "workspace:*",
+    "@harness/automation": "workspace:*",
+    "@harness/base-agent-preset": "workspace:*",
+    "@harness/brand": "workspace:*",
+    "@harness/browser-tools": "workspace:*",
+    "@harness/compaction-notice": "workspace:*",
+    "@harness/context": "workspace:*",
+    "@harness/context-size": "workspace:*",
+    "@harness/decision-queue": "workspace:*",
+    "@harness/di": "workspace:*",
+    "@harness/harness-source": "workspace:*",
+    "@harness/mcp": "workspace:*",
+    "@harness/model-input": "workspace:*",
+    "@harness/pi-compaction": "workspace:*",
+    "@harness/pi-prompt": "workspace:*",
+    "@harness/ptc-snippets": "workspace:*",
+    "@harness/ptc-tasks": "workspace:*",
+    "@harness/session-communication": "workspace:*",
+    "@harness/session-search": "workspace:*",
+    "@harness/skills": "workspace:*",
+    "@harness/the-prompt": "workspace:*",
+    "@harness/the-ptc": "workspace:*",
+    "@harness/the-tools": "workspace:*",
+    "@harness/tool-call": "workspace:*",
+    "@harness/variants": "workspace:*"
+  },
+  "devDependencies": {
+    "@harness/tsconfig": "workspace:*",
+    "typescript": "catalog:"
+  }
+}

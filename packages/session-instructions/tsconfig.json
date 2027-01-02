@@ -1,0 +1,13 @@
+{
+  "extends": "@harness/tsconfig/vue.json",
+  "compilerOptions": {
+    "types": [
+      "node"
+    ],
+    "strict": false,
+    "verbatimModuleSyntax": false,
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
+    "noFallthroughCasesInSwitch": false
+  }
+}

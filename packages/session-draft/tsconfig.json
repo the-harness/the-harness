@@ -1,0 +1,6 @@
+{
+  "extends": "@harness/tsconfig/browser.json",
+  "include": [
+    "src/**/*.ts"
+  ]
+}

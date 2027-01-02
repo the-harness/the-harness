@@ -1,0 +1,31 @@
+{
+  "name": "@harness/session-communication",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./ptc": "./src/ptc.ts"
+  },
+  "dependencies": {
+    "@harness/brand": "workspace:*",
+    "@harness/builtin-skills": "workspace:*",
+    "@harness/chat-control": "workspace:*",
+    "@harness/context": "workspace:*",
+    "@harness/di": "workspace:*",
+    "@harness/llm": "workspace:*",
+    "@harness/ptc-namespaces": "workspace:*",
+    "@harness/session-archive": "workspace:*",
+    "@harness/session-digest": "workspace:*",
+    "@harness/session-draft": "workspace:*",
+    "@harness/session-list": "workspace:*",
+    "@harness/session-manager": "workspace:*",
+    "@harness/session-runtime": "workspace:*",
+    "@harness/session-title": "workspace:*",
+    "@harness/variants": "workspace:*",
+    "@harness/workspace-catalog": "workspace:*"
+  },
+  "devDependencies": {
+    "@harness/tsconfig": "workspace:*",
+    "typescript": "catalog:"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "extends": "@harness/tsconfig/node.json",
+  "compilerOptions": {
+    "lib": [
+      "ES2024"
+    ]
+  }
+}

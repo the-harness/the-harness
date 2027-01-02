@@ -1,0 +1,25 @@
+{
+  "name": "@harness/vscode-config",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./workspace-settings": "./src/workspace-settings.ts",
+    "./workbench": "./src/workbench.ts"
+  },
+  "dependencies": {
+    "@harness/config": "workspace:*",
+    "@harness/di": "workspace:*",
+    "@harness/fs": "workspace:*",
+    "@harness/gateway": "workspace:*",
+    "@harness/harness-identity": "workspace:*",
+    "@harness/ui-editor": "workspace:*",
+    "@harness/ui-workspace": "workspace:*",
+    "jsonc-parser": "^3.3.1",
+    "reactivity": "catalog:"
+  },
+  "devDependencies": {
+    "@harness/tsconfig": "workspace:*",
+    "typescript": "catalog:"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "name": "@harness/the-ptc",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./setups": "./src/setups.ts",
+    "./ui": "./src/ui/index.ts",
+    "./workbench": "./src/ui/workbench.ts"
+  },
+  "dependencies": {
+    "@harness/model-input": "workspace:*",
+    "@harness/agent-loop": "workspace:*",
+    "@harness/brand": "workspace:*",
+    "@harness/chat-transcript": "workspace:*",
+    "@harness/context": "workspace:*",
+    "@harness/di": "workspace:*",
+    "@harness/llm": "workspace:*",
+    "@harness/llm-tool-update": "workspace:*",
+    "@harness/ptc-namespaces": "workspace:*",
+    "@harness/ptc-tasks": "workspace:*",
+    "@harness/session-digest": "workspace:*",
+    "@harness/tool-call": "workspace:*",
+    "@harness/ui-components-base": "workspace:*",
+    "@harness/ui-components-tools": "workspace:*",
+    "@harness/ui-di": "workspace:*",
+    "@harness/ui-markdown": "workspace:*",
+    "@harness/ui-notifications": "workspace:*",
+    "@harness/variants": "workspace:*",
+    "magic-string": "^0.30.21",
+    "meriyah": "^7.4.7",
+    "reactivity": "catalog:",
+    "vue": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@harness/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}

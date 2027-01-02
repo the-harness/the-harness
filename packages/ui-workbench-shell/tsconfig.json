@@ -1,0 +1,16 @@
+{
+  "extends": "@harness/tsconfig/vue.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "lib": [
+      "ES2024",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "moduleResolution": "bundler"
+  },
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.vue"
+  ]
+}
